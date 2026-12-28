@@ -33,7 +33,9 @@ In the strip:
 - The panel buttons sit at the right end, in the same place whether the panel is open or closed.
 
 Colors are Catppuccin Mocha (`#1e1e2e`, accent `#cba6f7`) in dark mode and Latte (`#eff1f5`, accent `#8839ef`) in light
-mode. All chrome sits on the terminal's own background. Fonts and sizes are the person's.
+mode. That is only the default: the mods read theme colors by name, so the theme picker, or removing the layout's `theme`
+to follow `settings.json`, recolors everything but syntax colors (see Watch out) and the fixed space mark colors. All
+chrome sits on the terminal's own background. Fonts and sizes are the person's.
 
 ## How it behaves
 
@@ -133,7 +135,7 @@ On Linux and Windows, ask which free keys to use for the same five actions.
   top right and closes.
 - Without `bat`, or where it is named `batcat` (Debian, Ubuntu), files and diffs show in plain text and nothing says why.
 - `bat`'s themes are fixed to Catppuccin Mocha and Latte. With another theme, change the names in `offstage-files`
-  and `offstage-changes`.
+  and `offstage-changes`, to truecolor themes: the mods ignore the 16-color codes of `ansi` and `base16`.
 - Mods can't share code: the row and `bat` code is the same in `offstage-files` and `offstage-changes`. Change both.
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
 - Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.

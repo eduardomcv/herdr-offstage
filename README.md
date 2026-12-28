@@ -37,6 +37,19 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
 
 These are macOS keys. On Linux and Windows, bind the same commands to keys you have free.
 
+## Theme
+
+Offstage comes with [Catppuccin](https://catppuccin.com), Mocha in dark mode and Latte in light, but doesn't depend on it:
+the interface takes its colors from whichever theme is active. To use another, either:
+
+- Pick one in Herdr's theme picker. It overrides the layout's.
+- Remove the `theme` line from `~/.config/herdr-app/layouts/offstage.json`. Offstage then follows the `theme` in your
+  `settings.json`.
+
+Syntax colors in Files and Changes don't follow the theme. They come from `bat` and stay Catppuccin until you change the
+two theme names in `mods/offstage-files/main.js` and `mods/offstage-changes/main.js`. `bat --list-themes` shows the
+choices; pick one with truecolor (not `ansi` or `base16`), or the code loses its colors.
+
 ## Requirements
 
 Herdr doesn't install programs for a layout, so check these yourself:

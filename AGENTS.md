@@ -17,6 +17,7 @@ mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it wit
 
 - Keep new UI hidden until it's needed. The strip is always there, so tabs never resize the terminal.
 - The sidebar is the only global view of agents. The one exception is the dot on its button, which names no agent.
+- Catppuccin is the default theme, not a dependency. Use theme color names in mods and the layout, not Catppuccin hex.
 - `offstage-files` is read-only on purpose; editing happens in the terminal.
 
 ## Cloned mods
