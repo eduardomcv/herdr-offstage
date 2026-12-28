@@ -1,0 +1,16 @@
+Offstage, a layout for the Herdr desktop app
+Copyright 2026 Eduardo Vicente
+
+Includes modified copies of mods shipped with Herdr 0.1.21
+(https://github.com/herdrdev/herdr-app, Apache License 2.0):
+  offstage-changes   from changes
+  offstage-files     from files
+  offstage-sidebar   from sheet-side
+  offstage-tabs      from sheet-tabs
+  offstage-toast     from toast
+  offstage-worktree  from worktree
+
+mods/offstage-changes/changes.svg and mods/offstage-sidebar/kebab.svg are Lucide icons (https://lucide.dev, ISC).
+See LICENSE-Lucide.txt.
+
+The themes use the Catppuccin palette (https://catppuccin.com, MIT).

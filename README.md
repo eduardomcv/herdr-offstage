@@ -1,0 +1,60 @@
+# Offstage
+
+A terminal-first layout for the [Herdr](https://herdr.dev) desktop app. The terminal fills the window; the sidebar, Files,
+Changes and tabs stay offstage until you need them.
+
+![Offstage at rest: an editor and a shell under one thin strip](preview.png)
+
+`⌘B` brings in spaces and agents, `⌘E` files, `⌘G` changes. The same key puts them away.
+
+![Offstage with the sidebar and Changes open](open.png)
+
+## Install
+
+Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including its keys and `bat`. Or do it yourself:
+
+1. Copy the files. `-n` keeps any file you already have:
+
+   ```sh
+   git clone https://github.com/eduardomcv/herdr-offstage
+   cp -Rn herdr-offstage/{layouts,mods,themes} ~/.config/herdr-app/
+   ```
+
+2. Merge [`keys.json`](keys.json) into `~/.config/herdr-app/keys.json`: add its `layout:offstage` section beside the others.
+   The keys apply only while Offstage is shown, so they don't change your other layouts.
+3. Install [`bat`](https://github.com/sharkdp/bat), which colors files and diffs (`brew install bat`).
+4. Switch to it: `herdr-app do layout.switch '{"name":"offstage"}'`
+
+## Keys
+
+| Key | Shows or hides |
+|---|---|
+| `⌘B` | spaces and agents |
+| `⌘E` | files |
+| `⌘G` | changes |
+| `⌘⌥B` | the panel, on its last view |
+| `⌘⇧N` | the new worktree dialog |
+
+These are macOS keys. On Linux and Windows, bind the same commands to keys you have free.
+
+## Requirements
+
+Herdr doesn't install programs for a layout, so check these yourself:
+
+- Herdr 0.1.21 or later, and `git`.
+- `bat`, recommended. It must be on your `PATH` as `bat`; Debian and Ubuntu call it `batcat`, so add a link. Without it,
+  files and diffs still show, in plain text. For spaces on another machine, it has to be installed there.
+- `nvim`, only for the Edit button in Files.
+
+Tested on macOS only. The strip doesn't draw window buttons, so on Linux and Windows use the system's shortcuts.
+
+## What it touches
+
+- Runs `git` in the folders of your spaces, `bat` and `sh` to show files, `hc` for machines and pins, and `open` for
+  Show in Finder. On other machines, these run there. The mods make no network requests of their own.
+- **Commit** in Changes stages everything (`git add -A`), then commits.
+- **Remove worktree** closes the space and deletes the checkout, including uncommitted changes, after a warning.
+
+## License
+
+[Apache 2.0](LICENSE). Several mods are modified copies of Herdr's own; see [NOTICE](NOTICE).

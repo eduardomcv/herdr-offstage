@@ -1,0 +1,29 @@
+# AGENTS.md
+
+A community layout for the Herdr desktop app. Read `~/.config/herdr-app/AGENTS.md` (written by the app) for how layouts and
+mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it with every visible change.
+
+## Working on it
+
+- The repo mirrors `~/.config/herdr-app/`. To edit it live, symlink the layout, its svg, the themes and each mod folder there.
+- Herdr doesn't notice edits made through the repo's path. `touch -h` the symlink after editing, then run
+  `herdr-app check ~/.config/herdr-app/mods/<mod>` and `herdr-app status`.
+- To test without your own spaces, run the app with a separate `HERDR_APP_HOME` and a short `HC_SOCKET` path. Take
+  `preview.png` (everything closed, the layout's point) and `open.png` there: they are public. Capture
+  them with `screencapture -o -l<window id>`: `herdr-app shot` leaves out the macOS window buttons.
+- Every mod is prefixed `offstage-` so an install doesn't clash with other mods.
+
+## Design rules
+
+- Keep new UI hidden until it's needed. The strip is always there, so tabs never resize the terminal.
+- The sidebar is the only global view of agents. The one exception is the dot on its button, which names no agent.
+- `offstage-files` is read-only on purpose; editing happens in the terminal.
+
+## Cloned mods
+
+`cloned_from` in `mod.json` names the shipped mod and version each clone started from. Herdr never updates clones: after an
+upgrade, diff them against the shipped ones. Keep the "Modified from" line and `NOTICE`, which the Apache license needs.
+
+## Releases
+
+The repo is listed at herdr.dev/layouts through the GitHub topic `herdr-layout`.

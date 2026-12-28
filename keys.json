@@ -1,0 +1,9 @@
+{
+  "layout:offstage": {
+    "cmd-b": "layout.toggle:sidebar",
+    "cmd-e": "offstage-line.files",
+    "cmd-g": "offstage-line.changes",
+    "cmd-alt-b": "layout.toggle:panel",
+    "cmd-shift-n": "mod.open:offstage-worktree"
+  }
+}

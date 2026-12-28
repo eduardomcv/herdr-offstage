@@ -1,0 +1,155 @@
+# Offstage
+
+A terminal-first window. At rest there is only the terminal and a 30px strip above it: a sidebar button, the space's name,
+the tabs, and two buttons for Files and Changes. Splits are separated by a 1px line, with no headers or frames, and the
+panes you aren't using fade. The sidebar and the panel slide the terminal aside only when
+called, each with one key: `cmd-b` for spaces and agents, `cmd-e` for files, `cmd-g` for changes.
+
+![Offstage at rest](preview.png)
+
+With the sidebar and Changes open:
+
+![Offstage open](open.png)
+
+## What you see
+
+Left to right, three full-height columns. The first and last start hidden.
+
+- **Sidebar**, 268px (200 to 480). A 30px top row holds the macOS window buttons and the sidebar button. Below: a "Search
+  or run" row that opens the palette (macOS, not fullscreen), Spaces, Agents, and a 32px footer with the machine switcher
+  and Settings. Spaces are 30px rows with an 18px colored square and letter (or a color dot, a layout option), and show
+  their repo, branch and ahead/behind only when the name doesn't already say so. Worktree spaces nest under their repo's.
+- **Space**: the strip, then the shown tab's terminals. Terminal padding is 14px at the sides and 4px above and below.
+- **Panel**, 760px (280 to 1400). A 30px header with the view's name, its details and the two view buttons, then
+  Files or Changes. From 560px wide the list sits beside the content, 260px wide and draggable; narrower, it stacks above.
+
+In the strip:
+
+- Tabs are 24px high with 6px corners, 13px text, labels up to 200px. Each has a 16px slot for its program's icon or its
+  agent's status, and a slot at the end for the pane count, which becomes the close button on hover.
+- A lone tab isn't drawn, unless one of its panes is zoomed. Tabs that don't fit fade at the edge, with a count
+  (`2 ›`) that lists them.
+- The space's name shows, in the accent color, when there are several spaces and the sidebar is closed.
+- The panel buttons sit at the right end, in the same place whether the panel is open or closed.
+
+Colors are Catppuccin Mocha (`#1e1e2e`, accent `#cba6f7`) in dark mode and Latte (`#eff1f5`, accent `#8839ef`) in light
+mode. All chrome sits on the terminal's own background. Fonts and sizes are the person's.
+
+## How it behaves
+
+| Status | In a tab | In the agents list |
+|---|---|---|
+| working | spinner, turning every 900ms, `working` color | the same spinner |
+| blocked | `!` on a tinted square, `blocked` color | "Needs you" section on top, `!` |
+| done | 7px dot, `done` color | the same dot |
+| idle | the program's icon | hollow dot, in a section folded by default |
+
+The keys are part of the layout: without them, everything offstage needs the mouse. They are in `keys.json`, under
+`layout:offstage`, so they apply only while the layout is shown:
+
+| Key | Action | What it does |
+|---|---|---|
+| `cmd-b` | `layout.toggle:sidebar` | shows or hides spaces and agents |
+| `cmd-e` | `offstage-line.files` | opens Files, switches to it, or closes the panel if it is already shown |
+| `cmd-g` | `offstage-line.changes` | the same for Changes |
+| `cmd-alt-b` | `layout.toggle:panel` | shows or hides the panel on its last view |
+| `cmd-shift-n` | `mod.open:offstage-worktree` | opens the new worktree dialog |
+
+- While the sidebar is hidden, its button gets a dot in the `blocked` color if an agent outside the shown tab is blocked;
+  the tooltip counts them. The macOS Dock badge shows the number of blocked agents.
+- The Changes button gets an accent dot when the focused pane's repo has uncommitted changes. It checks at most every 3s,
+  less often in slow repos, and only while the window is active.
+- **Tabs:** click selects, double-click renames, drag reorders, middle-click closes, right-click opens Herdr's tab menu.
+  The wheel scrolls them.
+- **Space name:** click opens Herdr's space picker, right-click the space menu.
+- **Spaces:** click selects, drag reorders within a machine, right-click or the row's kebab opens the menu (rename,
+  worktrees, color, close).
+- **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
+- **Panel buttons:** the lit one closes the panel; the other switches view.
+- **Files:** the tree starts at the root of the focused pane's repo, opened down to its folder. The filter searches what
+  git doesn't ignore. Edit opens `nvim` in a new tab. Cmd-click shows the file in Finder.
+- **Changes:** files beside their diff, and a commit box that stages everything. "View file" and "View diff" jump
+  between the views.
+- Cmd-clicking a path of a local text file in a terminal opens it in Files, at its line.
+- Notifications stack at the top right, under the strip: 8s for errors, 5s for the rest unless they set their own time.
+- The strip and the panel's header drag the window by their empty parts.
+
+## Built from
+
+```
+root (row, titlebar none, traffic_lights [14, 10], 1px divider: border, accent on hover)
+├─ sidebar (column, hidden)
+│  ├─ sidebar-top (30px, window_drag)     offstage-line {part: "sidebar"}
+│  ├─ sidebar-body (column)
+│  │  ├─ spaces                           offstage-sidebar {part: "spaces"}
+│  │  └─ agents                           offstage-sidebar {part: "agents"}
+│  └─ sidebar-footer (32px)               offstage-sidebar {part: "foot"}
+├─ space (column)
+│  ├─ top (row, 30px, window_drag)
+│  │  ├─ line                             offstage-line {part: "tabs"}
+│  │  └─ badge (1px)                      offstage-badge
+│  └─ main                                {tab: "active"}, gap 1, veil 0.45, no lone frame
+└─ panel (column, hidden)
+   ├─ panel-top (30px, window_drag)       offstage-line {part: "panel"}
+   └─ panel-body (stack)                  files: offstage-files, changes: offstage-changes
+```
+
+`main` has the `border` color behind its panes, so the 1px gap is the line between splits.
+
+| Mod | Role | Started from |
+|---|---|---|
+| `offstage-line` | strip, sidebar top and panel header; takes the commands `files` and `changes` | original |
+| `offstage-badge` | draws nothing, keeps the Dock badge current | original |
+| `offstage-sidebar` | spaces, agents, footer; its menus with `{menu: "space", space}` or `{menu: "machines"}` | `sheet-side` |
+| `offstage-files` | tree and preview; `link.js` opens terminal links | `files` |
+| `offstage-changes` | changed files, diff, commit | `changes` |
+| `offstage-tabs` | popup of the tabs out of view, `{hidden: [ids]}` | `sheet-tabs` |
+| `offstage-toast` | notifications, the layout's `toast` | `toast` |
+| `offstage-worktree` | new, open and remove worktree dialogs, `{space, action}`; without props, new for the active space | `worktree` |
+
+- **Shipped mods it opens or takes icons from:** `menu`, `picker`, `agents` (its sort menu), `machine-add`,
+  `workspace-chrome`, `pane`, `files`.
+- **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `files.open`
+  (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a view for an absolute path; the view clears them. If
+  another mod sets `prefix.open` to true, tabs show their numbers.
+- **Programs:** `git`, `sh`, `hc` and `open` (macOS); `bat` for syntax colors; `nvim` for Edit. Nothing installs them. When
+  adding the layout, check for `bat` and `nvim` and offer to install what is missing.
+- **Files outside `mods/` and `layouts/offstage.json`:** `keys.json`, to merge into the person's, asking before replacing a
+  key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
+  named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.
+
+On Linux and Windows, ask which free keys to use for the same five actions.
+
+## Watch out
+
+- Renaming a mod means changing more than the layout: mods open each other by name and use their own `mods/<name>/` paths.
+  `link_handlers`, `toast` and the keys name mods too.
+- Keep the ids `sidebar`, `panel`, `panel-body`, `files` and `changes`: the mods and keys use them.
+- The strip has 9px of right padding, not 10, because the 1px badge block follows it. Otherwise the panel buttons shift
+  when the panel opens.
+- Hidden mods don't start until first shown, so `offstage-line` runs its own `git status` for the dot rather than asking
+  `offstage-changes`.
+- Herdr puts each notification at the bottom right. Each copy of `offstage-toast` hands its content to one window at the
+  top right and closes.
+- Without `bat`, or where it is named `batcat` (Debian, Ubuntu), files and diffs show in plain text and nothing says why.
+- `bat`'s themes are fixed to Catppuccin Mocha and Latte. With another theme, change the names in `offstage-files`
+  and `offstage-changes`.
+- Mods can't share code: the row and `bat` code is the same in `offstage-files` and `offstage-changes`. Change both.
+- Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
+- Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.
+- At 760px the panel leaves little room for the terminal in a small window. Drag its edge; Herdr remembers it.
+- Built on Herdr 0.1.21 and tested on macOS only. The strip doesn't draw minimize, maximize and close buttons, which Linux
+  and Windows would need.
+
+## Done when
+
+- `herdr-app check` passes for all eight mods, and `herdr-app status` lists no errors with the layout shown.
+- With one space and one tab, only the terminal, the sidebar button and the two panel buttons show.
+- `cmd-b`, `cmd-e` and `cmd-g` each open their part and close it again.
+- Splitting draws a 1px line, and the unfocused pane fades.
+- A second tab makes both appear in the strip without resizing the terminal.
+- Opening the sidebar or the panel leaves their buttons where they were.
+- With the sidebar hidden, a blocked agent in another tab puts a dot on its button and a notification at the top right.
+- Editing a tracked file puts a dot on the Changes button within a few seconds. Opening Changes shows its diff, colored if
+  `bat` is installed.
+- Switching the system between light and dark changes the whole window, code included.
