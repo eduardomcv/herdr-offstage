@@ -33,7 +33,7 @@ In the strip:
 - The panel buttons sit at the right end, in the same place whether the panel is open or closed.
 - On Linux and Windows, minimize, maximize and close follow them, always in the window's top right corner.
 
-On Linux and Windows a 1px line outlines the window, except when it is maximized or fullscreen. macOS outlines it itself.
+On Linux a 1px line outlines the window, except when it is maximized or fullscreen. macOS and Windows draw their own.
 
 Colors are Catppuccin Mocha (`#1e1e2e`, accent `#cba6f7`) in dark mode and Latte (`#eff1f5`, accent `#8839ef`) in light
 mode. That is only the default: the mods read theme colors by name, so the theme picker, or removing the layout's `theme`
@@ -109,7 +109,7 @@ columns (row, 1px divider: border, accent on hover)
 | Mod | Role | Started from |
 |---|---|---|
 | `offstage-line` | strip, sidebar top and panel header; takes the commands `files` and `changes` | original |
-| `offstage-edge` | one side of the window's outline on Linux and Windows; empty on macOS | original |
+| `offstage-edge` | one side of the window's outline on Linux; empty on macOS and Windows | original |
 | `offstage-badge` | draws nothing, keeps the Dock badge current | original |
 | `offstage-sidebar` | spaces, agents, footer; its menus with `{menu: "space", space}` or `{menu: "machines"}` | `sheet-side` |
 | `offstage-files` | tree and preview; `link.js` opens terminal links | `files` |
