@@ -250,7 +250,8 @@ export default class OffstageLine extends View {
         .child(div().flex_none().text_size(11).text_color(t.ansi2).child(`+${add}`))
         .child(div().flex_none().text_size(11).text_color(t.ansi1).child(`−${del}`)))
       .when(view === "files", (el) => el.child(div().min_w(0).truncate().text_size(11).text_color(t.dim).child(shared("files.root") ?? "")))
-      .child(this.panelToggles(t, view));
+      .child(this.panelToggles(t, view))
+      .when(Boolean(window()?.buttons), (el) => el.child(this.windowButtons(t)));
   }
 
   // The same buttons in the same place whether the panel is open or not.
@@ -260,6 +261,21 @@ export default class OffstageLine extends View {
       .child(this.toggle(t, "files", "mods/files/folder.svg", "files", view === "files", () => togglePanel("files")))
       .child(this.toggle(t, "changes", "mods/offstage-changes/changes.svg", dirty ? "uncommitted changes" : "changes", view === "changes",
         () => togglePanel("changes"), dirty && view !== "changes" ? t.accent : null));
+  }
+
+  // Linux and Windows draw no buttons over the layout. Always last, so they stay in the window's corner.
+  windowButtons(t) {
+    const w = window();
+    const button = (id, icon, label, command, hover = t.foreground) =>
+      div().id(`window-${id}`).w(28).h(22).flex().flex_none().items_center().justify_center().rounded(4)
+        .text_color(t.muted).hover((s) => s.bg(t.hover).text_color(hover))
+        .accessibility_label(label).tooltip(label)
+        .on_mouse_down("left", stop).on_click(() => run(command))
+        .child(svg(`mods/tabs/win-${icon}.svg`).size(16));
+    return h_flex().flex_none().gap(2)
+      .child(button("minimize", "min", "Minimize", "window.minimize"))
+      .child(button("maximize", w.maximized ? "restore" : "max", w.maximized ? "Restore" : "Maximize", "window.maximize"))
+      .child(button("close", "close", "Close", "window.close", t.blocked));
   }
 
   render(cx) {
@@ -329,6 +345,7 @@ export default class OffstageLine extends View {
       .when(overflows, (el) => el.child(h_flex().w(34).flex_none().justify_center().child(this.more(t, "right", right))))
       .child(div().flex_1())
       // While open, the panel's own header has the buttons.
-      .when(!panel, (el) => el.child(this.panelToggles(t, null)));
+      .when(!panel, (el) => el.child(this.panelToggles(t, null)))
+      .when(!panel && Boolean(window()?.buttons), (el) => el.child(this.windowButtons(t)));
   }
 }

@@ -84,7 +84,7 @@ export default class SheetSide extends View {
   }
 
   spaceList(t, mac, width) {
-    const searchRow = mac && !window()?.fullscreen;
+    const searchRow = !window()?.fullscreen;
     const allSpaces = spaces();
     const spaceRows = this.spaces.rows(t, allSpaces);
     const active = allSpaces.find(s => s.active)?.id;

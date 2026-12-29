@@ -59,7 +59,8 @@ Herdr doesn't install programs for a layout, so check these yourself:
   files and diffs still show, in plain text. For spaces on another machine, it has to be installed there.
 - `nvim`, only for the Edit button in Files.
 
-Tested on macOS only. The strip doesn't draw window buttons, so on Linux and Windows use the system's shortcuts.
+Tested on macOS and on Linux (KDE Plasma, Wayland), not on Windows. On Linux the window has square corners: Herdr
+doesn't round them, and a layout can't.
 
 ## What it touches
 

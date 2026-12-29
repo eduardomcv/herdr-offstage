@@ -16,7 +16,7 @@ With the sidebar and Changes open:
 Left to right, three full-height columns. The first and last start hidden.
 
 - **Sidebar**, 268px (200 to 480). A 30px top row holds the macOS window buttons and the sidebar button. Below: a "Search
-  or run" row that opens the palette (macOS, not fullscreen), Spaces, Agents, and a 32px footer with the machine switcher
+  or run" row that opens the palette (not in fullscreen), Spaces, Agents, and a 32px footer with the machine switcher
   and Settings. Spaces are 30px rows with an 18px colored square and letter (or a color dot, a layout option), and show
   their repo, branch and ahead/behind only when the name doesn't already say so. Worktree spaces nest under their repo's.
 - **Space**: the strip, then the shown tab's terminals. Terminal padding is 14px at the sides and 4px above and below.
@@ -31,6 +31,9 @@ In the strip:
   (`2 ›`) that lists them.
 - The space's name shows, in the accent color, when there are several spaces and the sidebar is closed.
 - The panel buttons sit at the right end, in the same place whether the panel is open or closed.
+- On Linux and Windows, minimize, maximize and close follow them, always in the window's top right corner.
+
+On Linux and Windows a 1px line outlines the window, except when it is maximized or fullscreen. macOS outlines it itself.
 
 Colors are Catppuccin Mocha (`#1e1e2e`, accent `#cba6f7`) in dark mode and Latte (`#eff1f5`, accent `#8839ef`) in light
 mode. That is only the default: the mods read theme colors by name, so the theme picker, or removing the layout's `theme`
@@ -79,7 +82,12 @@ The keys are part of the layout: without them, everything offstage needs the mou
 ## Built from
 
 ```
-root (row, titlebar none, traffic_lights [14, 10], 1px divider: border, accent on hover)
+root (column, titlebar none, traffic_lights [14, 10])
+├─ edge-top (1px)                         offstage-edge
+├─ middle (row): edge-left (1px), columns, edge-right (1px)
+└─ edge-bottom (1px)                      offstage-edge
+
+columns (row, 1px divider: border, accent on hover)
 ├─ sidebar (column, hidden)
 │  ├─ sidebar-top (30px, window_drag)     offstage-line {part: "sidebar"}
 │  ├─ sidebar-body (column)
@@ -101,6 +109,7 @@ root (row, titlebar none, traffic_lights [14, 10], 1px divider: border, accent o
 | Mod | Role | Started from |
 |---|---|---|
 | `offstage-line` | strip, sidebar top and panel header; takes the commands `files` and `changes` | original |
+| `offstage-edge` | one side of the window's outline on Linux and Windows; empty on macOS | original |
 | `offstage-badge` | draws nothing, keeps the Dock badge current | original |
 | `offstage-sidebar` | spaces, agents, footer; its menus with `{menu: "space", space}` or `{menu: "machines"}` | `sheet-side` |
 | `offstage-files` | tree and preview; `link.js` opens terminal links | `files` |
@@ -110,7 +119,7 @@ root (row, titlebar none, traffic_lights [14, 10], 1px divider: border, accent o
 | `offstage-worktree` | new, open and remove worktree dialogs, `{space, action}`; without props, new for the active space | `worktree` |
 
 - **Shipped mods it opens or takes icons from:** `menu`, `picker`, `agents` (its sort menu), `machine-add`,
-  `workspace-chrome`, `pane`, `files`.
+  `workspace-chrome`, `pane`, `files`, `tabs` (the window buttons' icons).
 - **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `files.open`
   (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a view for an absolute path; the view clears them. If
   another mod sets `prefix.open` to true, tabs show their numbers.
@@ -140,12 +149,14 @@ On Linux and Windows, ask which free keys to use for the same five actions.
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
 - Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.
 - At 760px the panel leaves little room for the terminal in a small window. Drag its edge; Herdr remembers it.
-- Built on Herdr 0.1.21 and tested on macOS only. The strip doesn't draw minimize, maximize and close buttons, which Linux
-  and Windows would need.
+- Built on Herdr 0.1.21. Tested on macOS and on Linux (KDE Plasma, Wayland), not on Windows.
+- The layout can't round the window's corners on Linux. A transparent `background` with a root `radius` gets close, but
+  full-screen programs such as Neovim fill the bottom corners, the radius stays when maximized, and the line between
+  splits is lost. Herdr would have to clip the window itself.
 
 ## Done when
 
-- `herdr-app check` passes for all eight mods, and `herdr-app status` lists no errors with the layout shown.
+- `herdr-app check` passes for all nine mods, and `herdr-app status` lists no errors with the layout shown.
 - With one space and one tab, only the terminal, the sidebar button and the two panel buttons show.
 - `cmd-b`, `cmd-e` and `cmd-g` each open their part and close it again.
 - Splitting draws a 1px line, and the unfocused pane fades.
