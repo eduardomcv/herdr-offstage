@@ -21,7 +21,11 @@ Left to right, three full-height columns. The first and last start hidden.
   their repo, branch and ahead/behind only when the name doesn't already say so. Worktree spaces nest under their repo's.
 - **Space**: the strip, then the shown tab's terminals. Terminal padding is 14px at the sides and 4px above and below.
 - **Panel**, 760px (280 to 1400). A 30px header with the view's name, its details and the two view buttons, then
-  Files or Changes. From 560px wide the list sits beside the content, 260px wide and draggable; narrower, it stacks above.
+  Files or Changes under a 1px line. From 560px wide the list sits beside the content, 260px wide and draggable;
+  narrower, it stacks above.
+
+Every line you can drag is 1px in the `border` color and turns accent under the pointer: the edges of the sidebar and the
+panel, the one between Spaces and Agents, and the one between the panel's list and its content.
 
 In the strip:
 

@@ -520,6 +520,20 @@ export default class Files extends View {
           .child(Scrollbar.vertical("files-code").viewport_from_layout().absolute().inset_0()));
   }
 
+  // Turns the line between list and content accent under the pointer, like the layout's dividers. The resize handle draws
+  // the line but has no hover color, and it blocks on_hover, hence the window's moves.
+  splitLine(t) {
+    return div().id("split-line").absolute().left(-4).top(0).bottom(0).w(9)
+      .on_window_mouse_move(({ local_position: at, bounds, pressed_button }, cx) => {
+        if (pressed_button) return; // a drag keeps its color, even past the size limits
+        const over = at.x >= 0 && at.x <= bounds.width && at.y >= 0 && at.y <= bounds.height;
+        if (over === Boolean(this.overSplit)) return;
+        this.overSplit = over;
+        cx.notify();
+      })
+      .when(Boolean(this.overSplit), (e) => e.child(div().absolute().left(4).top(0).bottom(0).w(1).bg(t.accent)));
+  }
+
   render(cx) {
     if (key() !== this.context?.key) this.refresh(cx);
     else this.refreshIfDue(cx);
@@ -555,12 +569,12 @@ export default class Files extends View {
     return v_flex().id("files").on_size_change(({ width }, cx) => {
       const before = this.width; this.width = width / settings().zoom;
       if (!before || (before >= SPLIT_MIN) !== (this.width >= SPLIT_MIN)) cx.notify();
-    }).size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
+    }).size_full().min_h(0).overflow_hidden().border_t(1).border_color(t.border).text_color(t.foreground).text_size(13)
       .child(split
         ? div().flex_1().min_h(0).relative().child(div().absolute().inset_0().child(h_resizable("files-split").size_full()
           .on_resize(([list]) => { this.listWidth = Math.round(list); localStorage.setItem("list.width", String(this.listWidth)); })
-          .child(resizable_panel().size(this.listWidth).size_range(140, 600).child(div().size_full().relative().border_r(1).border_color(t.border).child(tree())))
-          .child(resizable_panel().size_range(240).child(v_flex().size_full().min_w(0).child(this.preview(t, size))))))
+          .child(resizable_panel().size(this.listWidth).size_range(140, 600).child(div().size_full().relative().child(tree())))
+          .child(resizable_panel().size_range(240).child(v_flex().size_full().relative().min_w(0).child(this.preview(t, size)).child(this.splitLine(t))))))
         : v_flex().flex_1().min_h(0)
           .child(div().flex_1().min_h(80).child(tree()))
           .when(Boolean(this.tree?.file), e => e.child(v_flex().flex_1().min_h(0).border_t(1).border_color(t.border).child(this.preview(t, size)))));

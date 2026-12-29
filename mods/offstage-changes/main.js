@@ -431,6 +431,20 @@ export default class Changes extends View {
         .when(!this.open && this.files.length > 0, (e) => e.child(div().absolute().top(6).px(12).text_size(11).text_color(t.dim).child("Select a file to view its changes")));
   }
 
+  // Turns the line between list and content accent under the pointer, like the layout's dividers. The resize handle draws
+  // the line but has no hover color, and it blocks on_hover, hence the window's moves.
+  splitLine(t) {
+    return div().id("split-line").absolute().left(-4).top(0).bottom(0).w(9)
+      .on_window_mouse_move(({ local_position: at, bounds, pressed_button }, cx) => {
+        if (pressed_button) return; // a drag keeps its color, even past the size limits
+        const over = at.x >= 0 && at.x <= bounds.width && at.y >= 0 && at.y <= bounds.height;
+        if (over === Boolean(this.overSplit)) return;
+        this.overSplit = over;
+        cx.notify();
+      })
+      .when(Boolean(this.overSplit), (e) => e.child(div().absolute().left(4).top(0).bottom(0).w(1).bg(t.accent)));
+  }
+
   render(cx) {
     if (key() !== this.context?.key) this.refresh(cx);
     else {
@@ -453,7 +467,7 @@ export default class Changes extends View {
     return v_flex().id("changes").on_size_change(({ width }, cx) => {
       const before = this.width; this.width = width / settings().zoom;
       if (!before || (before >= SPLIT_MIN) !== (this.width >= SPLIT_MIN)) cx.notify();
-    }).size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
+    }).size_full().min_h(0).overflow_hidden().border_t(1).border_color(t.border).text_color(t.foreground).text_size(13)
       .track_focus(this.handle)
       .on_key_down((e, cx) => {
         if (e.key === "escape" && this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); }
@@ -461,9 +475,9 @@ export default class Changes extends View {
       .child(split
         ? div().flex_1().min_h(0).relative().child(div().absolute().inset_0().child(h_resizable("changes-split").size_full()
           .on_resize(([list]) => { this.listWidth = Math.round(list); localStorage.setItem("list.width", String(this.listWidth)); })
-          .child(resizable_panel().size(this.listWidth).size_range(140, 600).child(div().size_full().relative().border_r(1).border_color(t.border)
+          .child(resizable_panel().size(this.listWidth).size_range(140, 600).child(div().size_full().relative()
             .child(this.fileList(t)).child(Scrollbar.vertical("changes-list").absolute().inset_0())))
-          .child(resizable_panel().size_range(240).child(v_flex().size_full().min_w(0).child(this.diff(t, size))))))
+          .child(resizable_panel().size_range(240).child(v_flex().size_full().relative().min_w(0).child(this.diff(t, size)).child(this.splitLine(t))))))
         // overflow_y_scrollbar() wraps the list, so its flex sizing never reached the panel's layout.
         : v_flex().flex_1().min_h(0)
           .child(div().flex_1().min_h(44).max_h(this.files.length * 28 + 12).relative().border_b(1).border_color(t.border)
