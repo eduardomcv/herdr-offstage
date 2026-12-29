@@ -33,7 +33,8 @@ In the strip:
 - The panel buttons sit at the right end, in the same place whether the panel is open or closed.
 - On Linux and Windows, minimize, maximize and close follow them, always in the window's top right corner.
 
-On Linux a 1px line outlines the window, except when it is maximized or fullscreen. macOS and Windows draw their own.
+On Linux a faint 1px line outlines the window, except when it is maximized or fullscreen. It ignores zoom, as system
+borders do. macOS and Windows draw their own.
 
 Colors are Catppuccin Mocha (`#1e1e2e`, accent `#cba6f7`) in dark mode and Latte (`#eff1f5`, accent `#8839ef`) in light
 mode. That is only the default: the mods read theme colors by name, so the theme picker, or removing the layout's `theme`
