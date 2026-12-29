@@ -9,6 +9,10 @@ Changes and tabs stay offstage until you need them.
 
 ![Offstage with the sidebar and Changes open](open.png)
 
+On Linux, the window buttons sit at the top right and a thin line outlines the window:
+
+![Offstage at rest on Linux](preview-linux.png)
+
 ## Install
 
 Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including its keys and `bat`. Or do it yourself:

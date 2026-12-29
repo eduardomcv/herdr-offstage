@@ -11,6 +11,8 @@ mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it wit
 - To test without your own spaces, run the app with a separate `HERDR_APP_HOME` and a short `HC_SOCKET` path. Take
   `preview.png` (everything closed, the layout's point) and `open.png` there: they are public. Capture
   them with `screencapture -o -l<window id>`: `herdr-app shot` leaves out the macOS window buttons.
+- `preview-linux.png` is `preview.png` on Linux. There `herdr-app shot` is enough, because the layout draws the buttons.
+  Use the same demo project, default fonts, 120% zoom and a 1920x1200 window.
 - Every mod is prefixed `offstage-` so an install doesn't clash with other mods.
 
 ## Design rules
