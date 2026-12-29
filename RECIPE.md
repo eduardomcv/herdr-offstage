@@ -129,7 +129,9 @@ columns (row, 1px divider: border, accent on hover)
   key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
   named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.
 
-On Linux and Windows, ask which free keys to use for the same five actions.
+On Linux and Windows, Herdr's own `ctrl-shift-b` toggles the sidebar. Suggest `ctrl-shift-e` for files and `ctrl-shift-g`
+for changes, and ask which free keys to use for the other two. `ctrl-shift-e` is Herdr's split down, so always bind
+`ctrl-shift-s` to `pane.split:down` with it.
 
 ## Watch out
 

@@ -35,7 +35,18 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
 | `⌘⌥B` | the panel, on its last view |
 | `⌘⇧N` | the new worktree dialog |
 
-These are macOS keys. On Linux and Windows, bind the same commands to keys you have free.
+These are macOS keys. On Linux and Windows, `Ctrl+Shift+B` already shows the sidebar. For files and changes, add
+these. `Ctrl+Shift+E` is Herdr's key for splitting down, so that moves to `Ctrl+Shift+S` while Offstage is shown:
+
+```json
+"layout:offstage": {
+  "ctrl-shift-e": "offstage-line.files",
+  "ctrl-shift-g": "offstage-line.changes",
+  "ctrl-shift-s": "pane.split:down"
+}
+```
+
+Bind the other two commands in `keys.json` to keys you have free.
 
 ## Theme
 
