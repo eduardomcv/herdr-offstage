@@ -5,6 +5,9 @@ import { agents, checking, exec, focused, home, layout, nextCommand, openOverlay
 // The three macOS window buttons and the gap after them, in unzoomed px.
 const LIGHTS_WIDTH = 64;
 const TAB_GAP = 4;
+const STRIP_HEIGHT = 30, STRIPS = ["top", "sidebar-top", "panel-top"];
+// From the layout's traffic_lights to the buttons' middle, in unzoomed px.
+const LIGHTS_MIDDLE = 8;
 
 const findNode = (node, id) =>
   node?.id === id ? node : (node?.children ?? []).reduce((found, child) => found ?? findNode(child, id), null);
@@ -50,6 +53,21 @@ function location() {
   const pane = f?.pane ? panes().find((p) => p.pane === f.pane) : null;
   const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
   return { cwd: pane?.cwd || f?.cwd || space?.folder, on };
+}
+
+// macOS doesn't zoom its window buttons, so below 113% the strips grow to stay centered on them.
+function fitStrips(root) {
+  const w = window(), y = root?.traffic_lights?.[1];
+  if (!w || y === undefined) return;
+  const edge = findNode(root, "edge-top")?.size?.px ?? 0;
+  const middle = w.platform === "macos" && !w.fullscreen ? (y + LIGHTS_MIDDLE) / (settings().zoom ?? 1) - edge : 0;
+  const px = Math.max(STRIP_HEIGHT, Math.round(2 * middle));
+  // For offstage-toast: layout() is out of date while a notification opens.
+  if (shared("strip.height") !== px) setShared("strip.height", px);
+  for (const id of STRIPS) {
+    const strip = findNode(root, id);
+    if (strip && strip.size?.px !== px) run("layout.resize", { id, px });
+  }
 }
 
 const stop = (_e, cx) => cx.stop_propagation();
@@ -284,6 +302,7 @@ export default class OffstageLine extends View {
     if (props()?.part === "sidebar") return h_flex().size_full().items_center().child(this.sidebarToggle(t, root, true));
     if (props()?.part === "panel") return this.panelHeader(t, findNode(root, "panel-body")?.active);
 
+    if (!checking()) fitStrips(root);
     const all = spaces();
     const allPanes = panes();
     const space = all.find((s) => s.active);

@@ -557,6 +557,8 @@ export default class Files extends View {
       if (at >= 0) { this.treeScroll.scroll_to_item(at); this.reveal = null; }
     }
     const split = !this.width || this.width >= SPLIT_MIN;
+    // Resizable panels measure in window px and keep their size, so a new zoom needs a new id.
+    const zoom = settings().zoom ?? 1;
     const tree = () => v_flex().size_full().min_h(0)
       .child(div().id("files-filter").flex_none().h(28).mt(6).mx(6).px(8).flex().items_center().rounded(7).border_1().border_color(this.typing ? t.accent : t.border).cursor_text()
         .on_key_down((e, cx) => {
@@ -571,10 +573,10 @@ export default class Files extends View {
       if (!before || (before >= SPLIT_MIN) !== (this.width >= SPLIT_MIN)) cx.notify();
     }).size_full().min_h(0).overflow_hidden().border_t(1).border_color(t.border).text_color(t.foreground).text_size(13)
       .child(split
-        ? div().flex_1().min_h(0).relative().child(div().absolute().inset_0().child(h_resizable("files-split").size_full()
-          .on_resize(([list]) => { this.listWidth = Math.round(list); localStorage.setItem("list.width", String(this.listWidth)); })
-          .child(resizable_panel().size(this.listWidth).size_range(140, 600).child(div().size_full().relative().child(tree())))
-          .child(resizable_panel().size_range(240).child(v_flex().size_full().relative().min_w(0).child(this.preview(t, size)).child(this.splitLine(t))))))
+        ? div().flex_1().min_h(0).relative().child(div().absolute().inset_0().child(h_resizable(`files-split-${zoom}`).size_full()
+          .on_resize(([list]) => { this.listWidth = Math.round(list / zoom); localStorage.setItem("list.width", String(this.listWidth)); })
+          .child(resizable_panel().size(this.listWidth * zoom).size_range(140 * zoom, 600 * zoom).child(div().size_full().relative().child(tree())))
+          .child(resizable_panel().size_range(240 * zoom).child(v_flex().size_full().relative().min_w(0).child(this.preview(t, size)).child(this.splitLine(t))))))
         : v_flex().flex_1().min_h(0)
           .child(div().flex_1().min_h(80).child(tree()))
           .when(Boolean(this.tree?.file), e => e.child(v_flex().flex_1().min_h(0).border_t(1).border_color(t.border).child(this.preview(t, size)))));

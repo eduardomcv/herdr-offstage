@@ -1,10 +1,10 @@
 // Modified from the "toast" mod Herdr ships (Apache-2.0).
 import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { checking, closeOverlay, openOverlay, props, run, setShared, settings, theme } from "herdr";
+import { checking, closeOverlay, openOverlay, props, run, setShared, settings, shared, theme } from "herdr";
 
 const DOT = { error: "blocked", warning: "working", success: "done", info: "accent" };
-const WIDTH = 340, MARGIN = 10, TOP = 38; // TOP clears the 30px strip and its buttons.
+const WIDTH = 340, MARGIN = 10, GAP = 8;
 
 // Herdr always puts its own notifications at the bottom right. Each one hands its content to a single window at the
 // top right and closes. Module scope, because both kinds of copy need the list.
@@ -15,7 +15,7 @@ function show(toast) {
   toasts.push({ ...toast, id: ++count, until: Date.now() + (toast.timeout ?? (toast.level === "error" ? 8000 : 5000)) });
   stack ??= openOverlay({
     mod: "offstage-toast", kind: "window", frame: "none", width: WIDTH, props: { stack: true },
-    at: { x: globalThis.window.viewport_size().width - (WIDTH + MARGIN) * zoom, y: TOP * zoom },
+    at: { x: globalThis.window.viewport_size().width - (WIDTH + MARGIN) * zoom, y: ((shared("strip.height") ?? 30) + GAP) * zoom },
   });
   setShared("toast.count", count); // Redraws the window when it is already open.
 }

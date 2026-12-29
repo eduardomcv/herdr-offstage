@@ -125,9 +125,9 @@ columns (row, 1px divider: border, accent on hover)
 
 - **Shipped mods it opens or takes icons from:** `menu`, `picker`, `agents` (its sort menu), `machine-add`,
   `workspace-chrome`, `pane`, `files`, `tabs` (the window buttons' icons).
-- **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `files.open`
-  (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a view for an absolute path; the view clears them. If
-  another mod sets `prefix.open` to true, tabs show their numbers.
+- **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `strip.height`
+  is where notifications start. `files.open` (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a view for an
+  absolute path; the view clears them. If another mod sets `prefix.open` to true, tabs show their numbers.
 - **Programs:** `git`, `sh` (PowerShell lists folders on Windows without WSL mode), `hc` and `open` (macOS); `bat` for
   syntax colors; `nvim` for Edit. Nothing installs them. When adding the layout, check for `bat` and `nvim` and offer to
   install what is missing.
@@ -146,6 +146,9 @@ for changes, and ask which free keys to use for the other two. `ctrl-shift-e` is
 - Keep the ids `sidebar`, `panel`, `panel-body`, `files` and `changes`: the mods and keys use them.
 - The strip has 9px of right padding, not 10, because the 1px badge block follows it. Otherwise the panel buttons shift
   when the panel opens.
+- macOS doesn't zoom its window buttons. Below 113% zoom `offstage-line` makes the strip, the sidebar's top row and the
+  panel's header taller than 30px (34px at 100%), so the buttons stay centered. In fullscreen they stay 30px.
+- `h_resizable` measures in window px, not zoomed ones: `offstage-files` and `offstage-changes` convert the list's width.
 - Hidden mods don't start until first shown, so `offstage-line` runs its own `git status` for the dot rather than asking
   `offstage-changes`.
 - Herdr puts each notification at the bottom right. Each copy of `offstage-toast` hands its content to one window at the

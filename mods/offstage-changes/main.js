@@ -464,6 +464,8 @@ export default class Changes extends View {
     if (!checking() && JSON.stringify(shared("changes.summary")) !== JSON.stringify(summary)) setShared("changes.summary", summary);
     const enabled = Boolean(this.message.trim() && this.root && !this.busy && !this.loading);
     const split = !this.width || this.width >= SPLIT_MIN;
+    // Resizable panels measure in window px and keep their size, so a new zoom needs a new id.
+    const zoom = settings().zoom ?? 1;
     return v_flex().id("changes").on_size_change(({ width }, cx) => {
       const before = this.width; this.width = width / settings().zoom;
       if (!before || (before >= SPLIT_MIN) !== (this.width >= SPLIT_MIN)) cx.notify();
@@ -473,11 +475,11 @@ export default class Changes extends View {
         if (e.key === "escape" && this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); }
       })
       .child(split
-        ? div().flex_1().min_h(0).relative().child(div().absolute().inset_0().child(h_resizable("changes-split").size_full()
-          .on_resize(([list]) => { this.listWidth = Math.round(list); localStorage.setItem("list.width", String(this.listWidth)); })
-          .child(resizable_panel().size(this.listWidth).size_range(140, 600).child(div().size_full().relative()
+        ? div().flex_1().min_h(0).relative().child(div().absolute().inset_0().child(h_resizable(`changes-split-${zoom}`).size_full()
+          .on_resize(([list]) => { this.listWidth = Math.round(list / zoom); localStorage.setItem("list.width", String(this.listWidth)); })
+          .child(resizable_panel().size(this.listWidth * zoom).size_range(140 * zoom, 600 * zoom).child(div().size_full().relative()
             .child(this.fileList(t)).child(Scrollbar.vertical("changes-list").absolute().inset_0())))
-          .child(resizable_panel().size_range(240).child(v_flex().size_full().relative().min_w(0).child(this.diff(t, size)).child(this.splitLine(t))))))
+          .child(resizable_panel().size_range(240 * zoom).child(v_flex().size_full().relative().min_w(0).child(this.diff(t, size)).child(this.splitLine(t))))))
         // overflow_y_scrollbar() wraps the list, so its flex sizing never reached the panel's layout.
         : v_flex().flex_1().min_h(0)
           .child(div().flex_1().min_h(44).max_h(this.files.length * 28 + 12).relative().border_b(1).border_color(t.border)
