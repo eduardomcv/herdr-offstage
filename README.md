@@ -72,15 +72,18 @@ Herdr doesn't install programs for a layout, so check these yourself:
 - Herdr 0.1.21 or later, and `git`.
 - `bat`, recommended. It must be on your `PATH` as `bat`; Debian and Ubuntu call it `batcat`, so add a link. Without it,
   files and diffs still show, in plain text. For spaces on another machine, it has to be installed there.
+- On Windows, Herdr's WSL mode (Settings → Machines) for the full layout. Without it, Files lists folders through
+  PowerShell, and files and diffs show in plain text, because `bat` is run through `sh`.
 - `nvim`, only for the Edit button in Files.
 
-Tested on macOS and on Linux (KDE Plasma, Wayland), not on Windows. On Linux the window has square corners: Herdr
-doesn't round them, and a layout can't.
+Tested on macOS, on Linux (KDE Plasma, Wayland) and on Windows, with and without WSL mode. On Linux the window has
+square corners: Herdr doesn't round them, and a layout can't.
 
 ## What it touches
 
-- Runs `git` in the folders of your spaces, `bat` and `sh` to show files, `hc` for machines and pins, and `open` for
-  Show in Finder. On other machines, these run there. The mods make no network requests of their own.
+- Runs `git` in the folders of your spaces, `bat` and `sh` (PowerShell on Windows without WSL) to show files, `hc` for
+  machines and pins, and `open` for Show in Finder. On other machines, these run there. The mods make no network
+  requests of their own.
 - **Commit** in Changes stages everything (`git add -A`), then commits.
 - **Remove worktree** closes the space and deletes the checkout, including uncommitted changes, after a warning.
 
