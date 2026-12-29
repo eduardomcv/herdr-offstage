@@ -17,6 +17,8 @@ mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it wit
   `PrintWindow` (flag 2), crop to the client area and round the corners by 8px. In WSL mode `HC_SOCKET` alone doesn't separate
   the core: point `core` in the test home's `settings.json` at a script that sets it and the `XDG_*` folders.
 - Every mod is prefixed `offstage-` so an install doesn't clash with other mods.
+- Herdr for Windows can't follow links made in WSL. Copy the files to `/mnt/c/Users/<user>/.config/herdr-app/` after each
+  change.
 
 ## Design rules
 

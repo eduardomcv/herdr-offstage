@@ -157,8 +157,11 @@ for changes, and ask which free keys to use for the other two. `ctrl-shift-e` is
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
 - Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.
 - At 760px the panel leaves little room for the terminal in a small window. Drag its edge; Herdr remembers it.
+- On Windows the app's folder is `%USERPROFILE%\.config\herdr-app`, also in WSL mode, and it can't follow links made in WSL:
+  copy the files there. In WSL mode the programs run in the distro, so install `bat` and `nvim` there.
 - On Windows without WSL mode there is no `sh`, so files and diffs show in plain text even with `bat` installed.
-- Built on Herdr 0.1.21. Tested on macOS, on Linux (KDE Plasma, Wayland) and on Windows, with and without WSL mode.
+- Built on Herdr 0.1.21. Tested on macOS, on Linux (KDE Plasma, Wayland) and on Windows 11, with and without
+  WSL mode.
 - The layout can't round the window's corners on Linux. A transparent `background` with a root `radius` gets close, but
   full-screen programs such as Neovim fill the bottom corners, the radius stays when maximized, and the line between
   splits is lost. Herdr would have to clip the window itself.

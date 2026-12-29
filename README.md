@@ -3,6 +3,8 @@
 A terminal-first layout for the [Herdr](https://herdr.dev) desktop app. The terminal fills the window; the sidebar, Files,
 Changes and tabs stay offstage until you need them.
 
+Works on macOS, Linux and Windows, including Herdr's WSL mode, and has been tested on [all of them](#requirements).
+
 ![Offstage at rest: an editor and a shell under one thin strip](preview.png)
 
 `⌘B` brings in spaces and agents, `⌘E` files, `⌘G` changes. The same key puts them away.
@@ -28,10 +30,14 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
    cp -Rn herdr-offstage/{layouts,mods,themes} ~/.config/herdr-app/
    ```
 
+   On Windows the folder is `%USERPROFILE%\.config\herdr-app`, also in WSL mode. From WSL, copy to
+   `/mnt/c/Users/<you>/.config/herdr-app/`. Don't link the files: Herdr for Windows can't follow links made in WSL.
+
 2. Merge [`keys.json`](keys.json) into `~/.config/herdr-app/keys.json`: add its `layout:offstage` section beside the others.
    The keys apply only while Offstage is shown, so they don't change your other layouts.
-3. Install [`bat`](https://github.com/sharkdp/bat), which colors files and diffs (`brew install bat`).
-4. Switch to it: `herdr-app do layout.switch '{"name":"offstage"}'`
+3. Install [`bat`](https://github.com/sharkdp/bat), which colors files and diffs (`brew install bat`). In WSL mode, install it
+   inside the distro.
+4. Switch to it: `herdr-app do layout.switch --name offstage`
 
 ## Keys
 
@@ -76,12 +82,16 @@ Herdr doesn't install programs for a layout, so check these yourself:
 - Herdr 0.1.21 or later, and `git`.
 - `bat`, recommended. It must be on your `PATH` as `bat`; Debian and Ubuntu call it `batcat`, so add a link. Without it,
   files and diffs still show, in plain text. For spaces on another machine, it has to be installed there.
-- On Windows, Herdr's WSL mode (Settings → Machines) for the full layout. Without it, Files lists folders through
-  PowerShell, and files and diffs show in plain text, because `bat` is run through `sh`.
+- On Windows, Herdr's WSL mode (Settings → Machines) is recommended, with `git`, `bat` and `nvim` installed in the distro.
+  Without it, Files lists folders through PowerShell, and files and diffs show in plain text, because `bat` is run
+  through `sh`.
 - `nvim`, only for the Edit button in Files.
 
-Tested on macOS, on Linux (KDE Plasma, Wayland) and on Windows, with and without WSL mode. On Linux the window has
-square corners: Herdr doesn't round them, and a layout can't.
+Tested on:
+
+- macOS
+- Linux (KDE Plasma, Wayland). The window has square corners there: Herdr doesn't round them, and a layout can't.
+- Windows 11, with WSL mode (Ubuntu) and without it
 
 ## What it touches
 
