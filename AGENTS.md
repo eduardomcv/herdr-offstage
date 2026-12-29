@@ -13,6 +13,9 @@ mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it wit
   them with `screencapture -o -l<window id>`: `herdr-app shot` leaves out the macOS window buttons.
 - `preview-linux.png` is `preview.png` on Linux. There `herdr-app shot` is enough, because the layout draws the buttons.
   Use the same demo project, default fonts, 120% zoom and a 1920x1200 window.
+- `open-windows.png` is `open.png` in the native Windows app, never the Linux app under WSLg. Capture the window with
+  `PrintWindow` (flag 2), crop to the client area and round the corners by 8px. In WSL mode `HC_SOCKET` alone doesn't separate
+  the core: point `core` in the test home's `settings.json` at a script that sets it and the `XDG_*` folders.
 - Every mod is prefixed `offstage-` so an install doesn't clash with other mods.
 
 ## Design rules

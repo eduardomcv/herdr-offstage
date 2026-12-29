@@ -13,6 +13,10 @@ On Linux, the window buttons sit at the top right and a thin line outlines the w
 
 ![Offstage at rest on Linux](preview-linux.png)
 
+On Windows, the buttons sit there too, and Windows draws the outline and rounds the corners:
+
+![Offstage with the sidebar and Changes open on Windows 11](open-windows.png)
+
 ## Install
 
 Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including its keys and `bat`. Or do it yourself:
