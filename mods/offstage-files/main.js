@@ -1,7 +1,7 @@
 // Modified from the "files" mod Herdr ships (Apache-2.0).
 import { View, div, svg } from "gpui-kit";
-import { v_flex, h_flex, InputState, Input, Scrollbar, ScrollHandle, VirtualListScrollHandle, v_virtual_list, h_resizable, resizable_panel } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, checking, run, notify, shared, setShared } from "herdr";
+import { v_flex, h_flex, InputState, Input, Editor, EditorState, Scrollbar, ScrollHandle, VirtualListScrollHandle, v_virtual_list, h_resizable, resizable_panel } from "gpui-base";
+import { spaces, panes, focused, exec, readTextFile, writeTextFile, watchFolder, theme, settings, window, checking, run, notify, shared, setShared } from "herdr";
 
 // The panels share data in one VM, but their host tasks belong to separate copies.
 const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
@@ -112,6 +112,7 @@ function untabSpans(spans) {
 }
 
 const SPLIT_MIN = 560, LIST_WIDTH = 260, TREE_ROW = 28;
+const LANGUAGES = { ts: "js", tsx: "js", mts: "js", cts: "js", jsx: "js", mjs: "js", toml: "yaml", jsonc: "json", svelte: "html", vue: "html" };
 const PER_FOLDER = 500, TOTAL = 5000, MAX_TREES = 20, MAX_MATCHES = 200;
 const MAX_CHARS = 400000, MAX_LINE = 4000, MAX_SPANS = 200, MAX_PAINTED = 5000;
 
@@ -140,6 +141,34 @@ async function directory(path, on) {
   const fields = r.stdout.split("\0"), out = [];
   for (let i = 0; i + 1 < fields.length; i += 2) out.push({ name: fields[i + 1], dir: fields[i] === "d" });
   return out;
+}
+
+// Asks the login shell: an app started from a dock doesn't see what .zshrc or .bashrc export. printenv also works in fish.
+const EDITOR = `"\${SHELL:-/bin/sh}" -lic 'echo; echo offstage-editor; printenv VISUAL; printenv EDITOR; echo offstage-end'`;
+const TAKES_LINE = /(^|[\/\\])(n?vim?|nano|micro|hx|helix|kak|emacs|emacsclient)(\.exe)?$/i;
+
+async function editorArgv(file, line, on) {
+  const at = (program) => line && TAKES_LINE.test(program) ? [`+${line}`, file] : [file];
+  const windowsEditor = async () => {
+    const r = await exec("powershell", ["-NoProfile", "-Command", "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); [Console]::Write($(if ($env:VISUAL) { $env:VISUAL } else { $env:EDITOR }))"], { on });
+    const words = [...r.stdout.matchAll(/"([^"]*)"|\S+/g)].map(word => word[1] ?? word[0]);
+    return words.length ? [...words, ...at(words[0])] : null;
+  };
+  if (!on && window()?.platform === "windows" && !settings()?.wsl) return windowsEditor();
+  let r;
+  try { r = await exec("sh", ["-c", EDITOR], { on, timeout: 10000 }); }
+  catch (e) {
+    if (on && String(e).includes("cannot start sh: program not found")) return windowsEditor();
+    throw e;
+  }
+  const editor = /\noffstage-editor\r?\n([^]*?)offstage-end/.exec(r.stdout)?.[1].split("\n").map(value => value.trim()).find(Boolean);
+  // Through sh, like git does, because the value can hold arguments and quotes.
+  return editor ? ["sh", "-c", `${editor} "$@"`, "editor", ...at(editor.split(/\s/)[0])] : null;
+}
+
+// The editor's Enter types a bare \n, which would leave a CRLF file with mixed line ends.
+function draftText({ state, crlf }) {
+  return crlf ? state.value().replace(/\r?\n/g, "\r\n") : state.value();
 }
 
 function fileRows(text) {
@@ -213,7 +242,10 @@ export default class Files extends View {
     const id = JSON.stringify([on, root]);
     const tree = this.trees.get(id) ?? { root, on, entries: new Map(), folders: new Set(), pending: new Set(), visited: new Set(), marks: {}, file: null, line: null };
     this.trees.delete(id); this.trees.set(id, tree);
-    if (this.trees.size > MAX_TREES) this.trees.delete(this.trees.keys().next().value);
+    if (this.trees.size > MAX_TREES) {
+      const oldest = [...this.trees].find(([, old]) => old !== tree && !old.draft);
+      if (oldest) this.trees.delete(oldest[0]);
+    }
     if (prefix && !tree.visited.has(prefix)) {
       tree.visited.add(prefix);
       for (const folder of [...parents(prefix), prefix]) tree.folders.add(folder);
@@ -342,9 +374,60 @@ export default class Files extends View {
     });
   }
 
-  edit() {
-    const { root, file, line } = this.tree;
-    run("tab.new", { folder: root, argv: ["nvim", ...(line ? [`+${line}`] : []), file] });
+  edit(cx) {
+    const tree = this.tree, { root, file, line, on } = tree;
+    if (this.opening) return;
+    this.opening = true;
+    cx.spawn(async cx => {
+      try {
+        const argv = await editorArgv(file, line, on).catch(e => { if (on) throw e; return null; });
+        if (this.tree !== tree || tree.file !== file) return;
+        if (argv) run("tab.new", { folder: root, argv });
+        else if (on) notify({ title: "No editor set", body: `Set $VISUAL or $EDITOR on ${on} to edit its files`, level: "warning" });
+        else await this.startDraft(tree, file);
+      } catch (e) { notify({ title: "Can't edit this file", body: String(e), level: "error" }); }
+      finally { this.opening = false; cx.notify(); }
+    });
+  }
+
+  // Herdr's own editor, for when no $VISUAL or $EDITOR is set. The draft stays with its tree while other spaces show.
+  async startDraft(tree, file) {
+    const text = await readTextFile(file);
+    if (text === null || text.includes("\0")) throw new Error("It is gone or not a text file");
+    if (tree.file !== file || tree.draft) return;
+    const t = theme(), extension = /\.([^./\\]+)$/.exec(file)?.[1] ?? "txt";
+    const state = EditorState.new({
+      language: LANGUAGES[extension] ?? extension, value: text, font_family: settings().font_family ?? "JetBrains Mono",
+      syntax: { keyword: t.ansi5, string: t.ansi2, comment: t.dim, function: t.ansi4, type: t.ansi3, number: t.ansi1, constant: t.ansi6 },
+    });
+    const draft = tree.draft = { file, state, text, dirty: false, crlf: /\r\n/.test(text) && !/(^|[^\r])\n/.test(text) };
+    state.on("change", (_e, cx) => { draft.dirty = draftText(draft) !== draft.text; cx.notify(); });
+    const start = tree.line ? text.split("\n", tree.line - 1).join("\n").length + (tree.line > 1 ? 1 : 0) : 0;
+    state.set_selected_range({ start, end: start });
+    state.focus();
+  }
+
+  save(cx) {
+    const tree = this.tree, draft = tree?.draft;
+    if (!draft?.dirty || draft.saving) return;
+    draft.saving = true;
+    cx.spawn(async cx => {
+      const text = draftText(draft);
+      try {
+        await writeTextFile(draft.file, text, draft.text);
+        draft.text = text;
+        if (tree.draft === draft) draft.dirty = draftText(draft) !== text;
+        if (this.tree === tree) this.load(cx);
+      } catch (e) { notify({ title: "Can't save this file", body: String(e), level: "error" }); }
+      finally { draft.saving = false; cx.notify(); }
+    });
+  }
+
+  closeDraft(tree, cx) {
+    if (tree.draft?.saving) return;
+    tree.draft?.state.release();
+    tree.draft = null;
+    cx.notify();
   }
 
   // Selects it in its parent folder: a plain `open` would launch a folder that is an app bundle.
@@ -387,6 +470,14 @@ export default class Files extends View {
   // Takes an absolute path: a file outside the tree shows too, just without a row.
   open(file, line, cx) {
     const tree = this.tree, path = inside(tree.root, file);
+    if (tree.draft) {
+      if (tree.draft.file === file) return;
+      if (tree.draft.dirty || tree.draft.saving) {
+        notify({ title: "Unsaved changes", body: `Save or discard ${inside(tree.root, tree.draft.file) ?? tree.draft.file} first`, level: "warning" });
+        return;
+      }
+      this.closeDraft(tree, cx);
+    }
     tree.file = file; tree.line = line ?? null;
     if (path) { this.expand(parents(path), tree, cx); this.reveal = path; }
     this.clear();
@@ -483,13 +574,16 @@ export default class Files extends View {
   }
 
   previewBar(t) {
-    const { root, file, marks } = this.tree, path = inside(root, file), mark = path && marks[path];
+    const { root, file, marks, draft } = this.tree, path = inside(root, file), mark = path && marks[path];
     return h_flex().h(30).flex_none().pl(12).pr(6).gap(8).items_center().border_b(1).border_color(t.border).text_size(12)
       .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(path ?? file))
-      .when(Boolean(mark), e => e
+      .when(Boolean(draft), e => e
+        .when(draft?.dirty, e => e.child(this.action("save", "Save", t, (_e, cx) => this.save(cx))))
+        .child(this.action("close", draft?.dirty ? "Discard" : "Close", t, (_e, cx) => this.closeDraft(this.tree, cx))))
+      .when(Boolean(mark) && !draft, e => e
         .child(div().flex_none().text_size(11).text_color(this.markColor(mark, t)).child(mark))
         .child(this.action("diff", "View diff", t, () => this.viewDiff())))
-      .child(this.action("edit", "Edit", t, () => this.edit()));
+      .when(!draft, e => e.child(this.action("edit", "Edit", t, (_e, cx) => this.edit(cx))));
   }
 
   action(id, label, t, run) {
@@ -509,6 +603,15 @@ export default class Files extends View {
 
   preview(t, size) {
     if (!this.tree?.file) return div().flex_1().min_h(0).p(12).text_size(11).text_color(t.dim).child("Select a file to view it");
+    const draft = this.tree.draft;
+    if (draft) return v_flex().flex_1().min_h(0).min_w(0).child(this.previewBar(t))
+      .child(div().id("files-draft").flex_1().min_h(0)
+        .on_key_down((e, cx) => {
+          if (e.key !== "s" || !(window()?.platform === "macos" ? e.modifiers.platform : e.modifiers.control)) return;
+          cx.stop_propagation();
+          this.save(cx);
+        })
+        .child(Editor.new(draft.state).font_family(settings().font_family ?? "JetBrains Mono").text_size(size).size_full()));
     return v_flex().flex_1().min_h(0).min_w(0).child(this.previewBar(t))
       .child(this.message || !this.rows.length
         ? div().flex_1().p(12).text_color(t.dim).child(this.message ?? "Loading file…")

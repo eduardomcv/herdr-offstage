@@ -62,6 +62,22 @@ these. `Ctrl+Shift+E` is Herdr's key for splitting down, so that moves to `Ctrl+
 
 Bind the other two commands in `keys.json` to keys you have free.
 
+## Editing files
+
+**Edit** in Files opens the file in a new tab with your `$VISUAL`, or `$EDITOR` if that isn't set. With neither, it opens in
+Herdr's own editor, right in the panel: save with the Save button or `⌘S` (`Ctrl+S` on Linux and Windows). It won't overwrite
+a file that changed on disk in the meantime. Unsaved changes are lost when Herdr closes.
+
+Set the variable where the space runs:
+
+- **macOS, Linux and WSL mode:** in your shell's profile, for example `export EDITOR=nano` in `~/.zshrc`.
+- **Windows without WSL mode:** `setx EDITOR edit`, then restart Herdr. PowerShell profiles aren't read. Put quotes around a
+  program path that has spaces.
+- **Another machine:** in the shell profile there. Herdr's own editor can't save to other machines, so Edit needs the
+  variable.
+
+Vim, Neovim, nano, micro, Helix, Kakoune and Emacs open at the line a terminal link pointed to; other editors at the top.
+
 ## Theme
 
 Offstage comes with [Catppuccin](https://catppuccin.com), Mocha in dark mode and Latte in light, but doesn't depend on it:
@@ -82,10 +98,10 @@ Herdr doesn't install programs for a layout, so check these yourself:
 - Herdr 0.1.21 or later, and `git`.
 - `bat`, recommended. It must be on your `PATH` as `bat`; Debian and Ubuntu call it `batcat`, so add a link. Without it,
   files and diffs still show, in plain text. For spaces on another machine, it has to be installed there.
-- On Windows, Herdr's WSL mode (Settings → Machines) is recommended, with `git`, `bat` and `nvim` installed in the distro.
+- On Windows, Herdr's WSL mode (Settings → Machines) is recommended, with `git` and `bat` installed in the distro.
   Without it, Files lists folders through PowerShell, and files and diffs show in plain text, because `bat` is run
   through `sh`.
-- `nvim`, only for the Edit button in Files.
+- An editor is optional: see [Editing files](#editing-files).
 
 Tested on:
 
@@ -98,6 +114,7 @@ Tested on:
 - Runs `git` in the folders of your spaces, `bat` and `sh` (PowerShell on Windows without WSL) to show files, `hc` for
   machines and pins, and `open` for Show in Finder. On other machines, these run there. The mods make no network
   requests of their own.
+- **Edit** in Files runs your shell with its profile to read `$VISUAL` and `$EDITOR`. Without them, saving writes the file.
 - **Commit** in Changes stages everything (`git add -A`), then commits.
 - **Remove worktree** closes the space and deletes the checkout, including uncommitted changes, after a warning.
 

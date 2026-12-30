@@ -77,7 +77,9 @@ The keys are part of the layout: without them, everything offstage needs the mou
 - **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
 - **Panel buttons:** the lit one closes the panel; the other switches view.
 - **Files:** the tree starts at the root of the focused pane's repo, opened down to its folder. The filter searches what
-  git doesn't ignore. Edit opens `nvim` in a new tab. Cmd-click shows the file in Finder.
+  git doesn't ignore. Edit opens `$VISUAL` or `$EDITOR` in a new tab. With neither set, the preview becomes Herdr's
+  `Editor`, with Save (also `⌘S` / `Ctrl+S`) and Discard, or Close when nothing changed. On another machine it asks for
+  the variable instead. Unsaved changes keep other files from opening. Cmd-click shows the file in Finder.
 - **Changes:** files beside their diff, and a commit box that stages everything. "View file" and "View diff" jump
   between the views.
 - Cmd-clicking a path of a local text file in a terminal opens it in Files, at its line.
@@ -129,8 +131,8 @@ columns (row, 1px divider: border, accent on hover)
   is where notifications start. `files.open` (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a view for an
   absolute path; the view clears them. If another mod sets `prefix.open` to true, tabs show their numbers.
 - **Programs:** `git`, `sh` (PowerShell lists folders on Windows without WSL mode), `hc` and `open` (macOS); `bat` for
-  syntax colors; `nvim` for Edit. Nothing installs them. When adding the layout, check for `bat` and `nvim` and offer to
-  install what is missing.
+  syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set. Nothing installs them. When adding the layout, check
+  for `bat` and offer to install it.
 - **Files outside `mods/` and `layouts/offstage.json`:** `keys.json`, to merge into the person's, asking before replacing a
   key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
   named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.
@@ -161,7 +163,10 @@ for changes, and ask which free keys to use for the other two. `ctrl-shift-e` is
 - Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.
 - At 760px the panel leaves little room for the terminal in a small window. Drag its edge; Herdr remembers it.
 - On Windows the app's folder is `%USERPROFILE%\.config\herdr-app`, also in WSL mode, and it can't follow links made in WSL:
-  copy the files there. In WSL mode the programs run in the distro, so install `bat` and `nvim` there.
+  copy the files there. In WSL mode the programs run in the distro, so install `bat` and set `$EDITOR` there.
+- Mods don't see variables a shell profile exports, so `offstage-files` asks the login shell for `$VISUAL` and `$EDITOR`. On
+  Windows without WSL mode it reads the app's environment, so a change needs a restart.
+- `writeTextFile` only writes on this computer (the distro in WSL mode), hence no built-in editor for other machines.
 - On Windows without WSL mode there is no `sh`, so files and diffs show in plain text even with `bat` installed.
 - Built on Herdr 0.1.21. Tested on macOS, on Linux (KDE Plasma, Wayland) and on Windows 11, with and without
   WSL mode.
