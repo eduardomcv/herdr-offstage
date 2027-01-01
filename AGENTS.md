@@ -45,3 +45,17 @@ upgrade, diff them against the shipped ones. Keep the "Modified from" line and `
 ## Releases
 
 The repo is listed at herdr.dev/layouts through the GitHub topic `herdr-layout`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked in GitHub Issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels, each named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
