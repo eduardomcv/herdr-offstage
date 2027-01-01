@@ -47,6 +47,7 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
 | `⌘E` | files |
 | `⌘G` | changes |
 | `⌘⇧B` | a web browser beside the terminal (see [Browser](#browser)) |
+| `⌘⇧E` | the browser's page, in your usual browser |
 | `⌘⌥B` | the panel, on its last view |
 | `⌘⇧N` | the new worktree dialog |
 
@@ -58,6 +59,7 @@ these. `Ctrl+Shift+E` is Herdr's key for splitting down, so that moves to `Ctrl+
   "ctrl-shift-e": "offstage-line.files",
   "ctrl-shift-g": "offstage-line.changes",
   "ctrl-alt-b": "offstage-line.browser",
+  "ctrl-alt-e": "offstage-line.external",
   "ctrl-shift-s": "pane.split:down"
 }
 ```
@@ -70,7 +72,8 @@ With [terminal-browser](https://terminal-browser.com) installed, a globe button 
 to the right, and hides it again with its pages still open. Each tab has its own; closing the tab closes it.
 
 - Cmd-click (`Ctrl`-click on Linux and Windows) a `localhost` link in a terminal to open it there. Other links still go to your
-  usual browser.
+  usual browser. To send local ones there too, set Settings → Look → **Local links** to System browser.
+- `⌘⇧E` opens the page you're on in your usual browser.
 - Agents in the same tab can use it too, with terminal-browser's own commands. It shares your sign-ins with them.
 - Herdr takes `⌘W` and `⌘T` first, and `⌘W` closes the whole Herdr tab. In the browser, use `Ctrl+T` for a new tab, and give
   closing one a key with `terminal-browser config set shortcuts.tab.close "cmd+w,ctrl+w"`.
@@ -132,7 +135,8 @@ Tested on:
   machines and pins, and `open` for Show in Finder. On other machines, these run there. The mods make no network
   requests of their own.
 - **Edit** in Files runs your shell with its profile to read `$VISUAL` and `$EDITOR`. Without them, saving writes the file.
-- The browser button and local links run `terminal-browser`, and `ps` to tell its browsers apart.
+- The browser button and local links run `terminal-browser`, and `ps` to tell its browsers apart. Opening a page
+  in your usual browser runs `open`, or `xdg-open` on Linux and in WSL mode.
 - **Commit** in Changes stages everything (`git add -A`), then commits.
 - **Remove worktree** closes the space and deletes the checkout, including uncommitted changes, after a warning.
 

@@ -11,6 +11,13 @@ mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it wit
 - To test without your own spaces, run the app with a separate `HERDR_APP_HOME` and a short `HC_SOCKET` path. Take
   `preview.png` (everything closed, the layout's point) and `open.png` there: they are public. Capture
   them with `screencapture -o -l<window id>`: `herdr-app shot` leaves out the macOS window buttons.
+- Herdr refuses that `HC_SOCKET` when it finds your running core, so also give the test app its own `XDG_STATE_HOME` and
+  `XDG_RUNTIME_DIR`, and unset `HC_TERMINAL_ID`, `HC_TERMINAL_SOCKET` and `HC_SCOPE`. `"frame.welcomed": "finished"` in its
+  `shared.json` skips the welcome.
+- Herdr barely draws a window in the background, so a browser pane there looks garbled. Take two or three
+  `herdr-app shot`s a second apart and use the last.
+- After a live reload the old copy of a mod can still take commands meant for `nextCommand()`. Restart the test app before
+  testing keys.
 - `preview-linux.png` is `preview.png` on Linux. There `herdr-app shot` is enough, because the layout draws the buttons.
   Use the same demo project, default fonts, 120% zoom and a 1920x1200 window.
 - `open-windows.png` is `open.png` in the native Windows app, never the Linux app under WSLg. Capture the window with

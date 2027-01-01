@@ -4,6 +4,7 @@
     "cmd-e": "offstage-line.files",
     "cmd-g": "offstage-line.changes",
     "cmd-shift-b": "offstage-line.browser",
+    "cmd-shift-e": "offstage-line.external",
     "cmd-alt-b": "layout.toggle:panel",
     "cmd-shift-n": "mod.open:offstage-worktree"
   }

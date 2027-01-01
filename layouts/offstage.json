@@ -22,6 +22,16 @@
         { "value": "letter", "label": "Letter" }
       ]
     },
+    "local_links": {
+      "kind": "choice",
+      "label": "Local links",
+      "description": "Where localhost links in a terminal open. The browser pane needs terminal-browser.",
+      "default": "pane",
+      "choices": [
+        { "value": "pane", "label": "Browser pane" },
+        { "value": "system", "label": "System browser" }
+      ]
+    },
     "fade_panes": {
       "kind": "switch",
       "label": "Fade unfocused panes",

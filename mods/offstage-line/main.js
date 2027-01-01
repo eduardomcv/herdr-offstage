@@ -1,7 +1,7 @@
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { agents, checking, exec, focused, home, layout, nextCommand, openOverlay, panes, props, run, setShared, settings, shared, spaces, theme, window } from "herdr";
-import { closeOrphans, installed, shownBrowsers, toggleBrowser } from "./browser.js";
+import { closeOrphans, installed, openOutside, shownBrowsers, toggleBrowser } from "./browser.js";
 
 // The three macOS window buttons and the gap after them, in unzoomed px.
 const LIGHTS_WIDTH = 64;
@@ -81,12 +81,13 @@ export default class OffstageLine extends View {
     this.pressed = this.over = this.hovered = null;
     this.follow = true; // keep the active tab in view, until the person scrolls away
     if (props()?.part !== "tabs" || checking()) return;
-    // keys.json: "offstage-line.changes", "offstage-line.files" and "offstage-line.browser".
+    // keys.json: "offstage-line.changes", "offstage-line.files", "offstage-line.browser" and "offstage-line.external".
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
         if (command === "changes" || command === "files") togglePanel(command);
-        if (command === "browser") await toggleBrowser().catch((error) => console.log(`browser: ${error}`));
+        const action = { browser: toggleBrowser, external: openOutside }[command];
+        if (action) await action().catch((error) => console.log(`${command}: ${error}`));
       }
     });
     cx.spawn(async () => setShared("browser.installed", await installed()));

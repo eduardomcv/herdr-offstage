@@ -63,6 +63,7 @@ The keys are part of the layout: without them, everything offstage needs the mou
 | `cmd-e` | `offstage-line.files` | opens Files, switches to it, or closes the panel if it is already shown |
 | `cmd-g` | `offstage-line.changes` | the same for Changes |
 | `cmd-shift-b` | `offstage-line.browser` | opens a browser pane, hides it, or shows it again |
+| `cmd-shift-e` | `offstage-line.external` | opens the browser pane's page in the system's browser |
 | `cmd-alt-b` | `layout.toggle:panel` | shows or hides the panel on its last view |
 | `cmd-shift-n` | `mod.open:offstage-worktree` | opens the new worktree dialog |
 
@@ -82,7 +83,10 @@ The keys are part of the layout: without them, everything offstage needs the mou
   and a hidden one is ended within 5s of its tab closing. A browser that is the tab's only pane isn't hidden. The button
   shows only if `terminal-browser` is installed and the space is on this computer.
 - Cmd-clicking a `localhost`, `*.localhost`, `127.0.0.1`, `0.0.0.0` or `[::1]` link opens it in the tab's browser, as a new
-  browser tab if one is open. Other links go to the system's browser.
+  browser tab if one is open. Other links go to the system's browser, and so do these when the layout option `local_links`
+  is `system`. Herdr doesn't pass the held modifiers to a link handler, so there is no second click for it.
+- Opening the pane's page in the system's browser takes only web addresses and HTML files, because the page sets the address
+  and the opener would launch anything.
 - **Files:** the tree starts at the root of the focused pane's repo, opened down to its folder. The filter searches what
   git doesn't ignore. Edit opens `$VISUAL` or `$EDITOR` in a new tab. With neither set, the preview becomes Herdr's
   `Editor`, with Save (also `⌘S` / `Ctrl+S`) and Discard, or Close when nothing changed. On another machine it asks for
@@ -122,7 +126,7 @@ columns (row, 1px divider: border, accent on hover)
 
 | Mod | Role | Started from |
 |---|---|---|
-| `offstage-line` | strip, sidebar top and panel header; takes the commands `files`, `changes` and `browser`; `browser.js` runs the browser panes, `link.js` opens local links | original |
+| `offstage-line` | strip, sidebar top and panel header; takes the commands `files`, `changes`, `browser` and `external`; `browser.js` runs the browser panes, `link.js` opens local links | original |
 | `offstage-edge` | one side of the window's outline on Linux; empty on macOS and Windows | original |
 | `offstage-badge` | draws nothing, keeps the Dock badge current | original |
 | `offstage-sidebar` | spaces, agents, footer; its menus with `{menu: "space", space}` or `{menu: "machines"}` | `sheet-side` |
@@ -134,20 +138,21 @@ columns (row, 1px divider: border, accent on hover)
 
 - **Shipped mods it opens or takes icons from:** `menu`, `picker`, `agents` (its sort menu), `machine-add`,
   `workspace-chrome`, `pane`, `files`, `tabs` (the window buttons' icons).
-- **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `browser.installed` shows
-  the browser button. `strip.height`
-  is where notifications start. `files.open` (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a view for an
-  absolute path; the view clears them. If another mod sets `prefix.open` to true, tabs show their numbers.
+- **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `browser.installed`
+  shows the browser button. `strip.height` is where notifications start. `files.open` (`{on, file, line?}`) and
+  `changes.open` (`{on, file}`) ask a view for an absolute path; the view clears them. If another mod sets `prefix.open` to
+  true, tabs show their numbers.
 - **Programs:** `git`, `sh` (PowerShell lists folders on Windows without WSL mode), `hc` and `open` (macOS); `bat` for
-  syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set; `terminal-browser` and `ps` for the browser. Nothing installs them. When adding the layout, check
-  for `bat` and offer to install it.
+  syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set; `terminal-browser` and `ps` for
+  the browser, and `open` or `xdg-open` for its page. Nothing installs them. When adding the layout, check for `bat` and
+  offer to install it.
 - **Files outside `mods/` and `layouts/offstage.json`:** `keys.json`, to merge into the person's, asking before replacing a
   key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
   named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.
 
 On Linux and Windows, Herdr's own `ctrl-shift-b` toggles the sidebar. Suggest `ctrl-shift-e` for files and `ctrl-shift-g`
-for changes, `ctrl-alt-b` for the browser, and ask which free keys to use for the other two. `ctrl-shift-e` is Herdr's split down, so always bind
-`ctrl-shift-s` to `pane.split:down` with it.
+for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask which free keys to use for the other two.
+`ctrl-shift-e` is Herdr's split down, so always bind `ctrl-shift-s` to `pane.split:down` with it.
 
 ## Watch out
 
@@ -198,5 +203,5 @@ for changes, `ctrl-alt-b` for the browser, and ask which free keys to use for th
 - Editing a tracked file puts a dot on the Changes button within a few seconds. Opening Changes shows its diff, colored if
   `bat` is installed.
 - With `terminal-browser` installed, `cmd-shift-b` opens a browser on the right, hides it, and shows it with the same page.
-  Cmd-clicking `http://localhost:3000` in a terminal opens it there.
+  Cmd-clicking `http://localhost:3000` in a terminal opens it there, and `cmd-shift-e` opens it in the system's browser.
 - Switching the system between light and dark changes the whole window, code included.
