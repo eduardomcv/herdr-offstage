@@ -2,7 +2,7 @@ import { View, div } from "gpui-kit";
 import { v_flex } from "gpui-base";
 import { checking, run, setShared, spaces, terminals, theme } from "herdr";
 
-// The place for the browser, whose window offstage-line keeps over it: Herdr doesn't run a hidden view, so this one
+// The place for the browser, whose window offstage-strip keeps over it: Herdr doesn't run a hidden view, so this one
 // couldn't close the window. What it draws shows only while the space has no browser, or its window is gone for a resize.
 export default class OffstageBrowser extends View {
   init() {
@@ -33,6 +33,6 @@ export default class OffstageBrowser extends View {
         .child("No browser in this space.")
         .child(div().id("open-browser").px(10).py(4).rounded(4).bg(t.raised).text_color(t.foreground).hover((s) => s.bg(t.hover))
           .accessibility_label("Open a browser")
-          .on_click(() => run("offstage-line.open-browser")).child("Open a browser")));
+          .on_click(() => run("offstage-strip.open-browser")).child("Open a browser")));
   }
 }

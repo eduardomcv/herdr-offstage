@@ -99,16 +99,16 @@ export async function openInBrowser(url, { tab }) {
   if (added?.code !== 0) throw new Error(added?.stderr.trim() || "terminal-browser couldn't open the link");
 }
 
-// The address comes from a web page, and the system's opener would launch apps and other files too.
+// The address comes from a webpage, and the system opener would launch apps and other files too.
 const isPage = (url) => /^https?:\/\//i.test(url) || /^file:\/\/[^?#]*\.html?([?#]|$)/i.test(url);
 
 export async function openOutside() {
   const browser = browserIn(activeSpace());
   const url = browser && (await record(browser))?.tabs.find((x) => x.active)?.url;
-  if (!url || !isPage(url)) return notify({ title: "No page to open", body: "Show a page in this space's browser first.", timeout: 4000 });
+  if (!url || !isPage(url)) return notify({ title: "No webpage to open", body: "Show a webpage in this space's browser first.", timeout: 4000 });
   const opened = window()?.platform === "macos"
     ? await exec("open", [url])
     // xdg-open can last as long as the browser it starts, and exec would end it after 30s.
     : await exec("sh", ["-c", 'command -v xdg-open >/dev/null || exit 1; xdg-open "$1" >/dev/null 2>&1 &', "sh", url]);
-  if (opened.code !== 0) notify({ title: "Couldn't open the page", body: opened.stderr.trim() || "xdg-open isn't installed.", level: "error" });
+  if (opened.code !== 0) notify({ title: "Couldn't open the webpage", body: opened.stderr.trim() || "xdg-open isn't installed.", level: "error" });
 }

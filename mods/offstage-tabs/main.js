@@ -19,7 +19,7 @@ function label(tab, lead) {
   return (tab.name === prog || !tab.named) && telling ? live : base;
 }
 
-// The popup listing tabs scrolled out of view, opened by offstage-line.
+// The popup listing tabs scrolled out of view, opened by offstage-strip.
 export default class HiddenTabs extends View {
   init(_props, cx) {
     this.ids = props()?.hidden ?? [];

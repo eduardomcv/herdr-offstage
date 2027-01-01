@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "Offstage strip",
+  "link_handlers": [
+    { "kind": "url", "pattern": "(?i)^https?://(localhost|[a-z0-9.-]+\\.localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\])(:\\d+)?([/?#]|$)" }
+  ],
+  "palette": [
+    { "title": "Show or hide the browser", "command": "offstage-strip.browser", "words": "web preview localhost" },
+    { "title": "Open this webpage in the system browser", "command": "offstage-strip.system-browser", "words": "web external default" }
+  ]
+}

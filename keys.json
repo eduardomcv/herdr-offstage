@@ -1,10 +1,10 @@
 {
   "layout:offstage": {
     "cmd-b": "layout.toggle:sidebar",
-    "cmd-e": "offstage-line.files",
-    "cmd-g": "offstage-line.changes",
-    "cmd-shift-b": "offstage-line.browser",
-    "cmd-shift-e": "offstage-line.external",
+    "cmd-e": "offstage-strip.files",
+    "cmd-g": "offstage-strip.changes",
+    "cmd-shift-b": "offstage-strip.browser",
+    "cmd-shift-e": "offstage-strip.system-browser",
     "cmd-alt-b": "layout.toggle:panel",
     "cmd-shift-n": "mod.open:offstage-worktree"
   }

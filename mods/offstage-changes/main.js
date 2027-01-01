@@ -459,7 +459,7 @@ export default class Changes extends View {
       else if (!this.loading) this.refresh(cx, true);
     }
     const t = theme(), size = settings().font_size, add = this.files.reduce((n, f) => n + f.add, 0), del = this.files.reduce((n, f) => n + f.del, 0);
-    // offstage-line draws the header, in a block of its own so the window can be dragged by it.
+    // offstage-strip draws the header, in a block of its own so the window can be dragged by it.
     const summary = { files: this.files.length, add, del };
     if (!checking() && JSON.stringify(shared("changes.summary")) !== JSON.stringify(summary)) setShared("changes.summary", summary);
     const enabled = Boolean(this.message.trim() && this.root && !this.busy && !this.loading);
