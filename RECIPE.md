@@ -175,6 +175,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - A hidden browser is a parked terminal. Parking drops Herdr's tab label, so `browser.js` adds its own, `offstage.tab`.
 - The layout's `veil` can't skip one pane, so a browser fades like the rest. The option `fade_panes` turns it off for all.
 - terminal-browser draws garbled in a new pane while the Herdr window is in the background, until Herdr draws a few frames.
+- On Linux terminal-browser runs as `bun`, so `browser.js` also recognizes it by its script's path.
 - Don't check for terminal-browser by running it: its first command installs agent skills and edits editor settings.
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
 - Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.

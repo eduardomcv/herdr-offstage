@@ -3,9 +3,10 @@ import { exec, focused, hc, notify, panes, run, spaces, terminals, window } from
 // On a hidden browser's terminal: parking it drops Herdr's own tab label.
 const TAB_LABEL = "offstage.tab";
 
-// Linux cuts process names at 15 characters.
+// On Linux the process is the bun it ships with, so only the script's path names it.
 const isBrowser = (t) =>
-  [t?.foreground?.name, t?.foreground?.argv?.[0]?.split(/[\\/]/).pop()].some((name) => name?.startsWith("terminal-browse"));
+  t?.foreground?.name === "terminal-browser" ||
+  (t?.foreground?.argv ?? []).some((arg) => /\/terminal-browser\/(app\/)?cli\/dist\/main\.js$/.test(arg));
 
 const browsers = () => terminals().filter((t) => t.state === "live" && isBrowser(t));
 
