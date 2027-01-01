@@ -3,7 +3,8 @@
 A terminal-first layout for the [Herdr](https://herdr.dev) desktop app. The terminal fills the window; the sidebar, Files,
 Changes and tabs stay offstage until you need them.
 
-Works on macOS, Linux and Windows, including Herdr's WSL mode, and has been tested on [all of them](#requirements).
+Works on macOS, Linux and Windows, including Herdr's WSL mode, and has been tested on [all of them](#requirements), except
+for the optional browser panel, which has only been tested on macOS.
 
 ![Offstage at rest: an editor and a shell under one thin strip](preview.png)
 
@@ -52,7 +53,7 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
 | `⌘B` | spaces and agents |
 | `⌘E` | files |
 | `⌘G` | changes |
-| `⌘⇧B` | a web browser beside the terminal (see [Browser](#browser)) |
+| `⌘⇧B` | the browser, in the panel (see [Browser](#browser)) |
 | `⌘⇧E` | the browser's page, in your usual browser |
 | `⌘⌥B` | the panel, on its last view |
 | `⌘⇧N` | the new worktree dialog |
@@ -171,11 +172,12 @@ Tested on:
 ## What it touches
 
 - Runs `git` in the folders of your spaces, `bat` and `sh` (PowerShell on Windows without WSL) to show files, `hc` for
-  machines and pins, and `open` for Show in Finder. On other machines, these run there. The mods make no network
-  requests of their own.
+  machines, pins and the browser's terminal, and `open` for Show in Finder. On other machines, these run there. The mods make
+  no network requests of their own.
 - **Edit** in Files runs your shell with its profile to read `$VISUAL` and `$EDITOR`. Without them, saving writes the file.
-- The browser button and local links run `terminal-browser`, and `ps` to tell its browsers apart. Opening a page
-  in your usual browser runs `open`, or `xdg-open` on Linux and in WSL mode.
+- The browser button and local links run `terminal-browser`, and `ps` to tell its browsers apart. So do the two scripts for
+  agents, which also run `hc` and `herdr-app`, and keep a small lock folder in the temporary folder while they work. Opening a
+  page in your usual browser runs `open`, or `xdg-open` on Linux and in WSL mode.
 - **Commit** in Changes stages everything (`git add -A`), then commits.
 - **Remove worktree** closes the space and deletes the checkout, including uncommitted changes, after a warning.
 

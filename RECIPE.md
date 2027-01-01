@@ -25,8 +25,8 @@ Left to right, three full-height columns. The first and last start hidden.
   their repo, branch and ahead/behind only when the name doesn't already say so. Worktree spaces nest under their repo's.
 - **Space**: the strip, then the shown tab's terminals. Terminal padding is 14px at the sides and 4px above and below.
 - **Panel**, 760px (280 to 1400). A 30px header with the view's name, its details and the view buttons, then
-  Files, Changes or the browser. A 1px line runs along the header's bottom edge. From 560px wide the list sits beside the content, 260px wide and draggable;
-  narrower, it stacks above.
+  Files, Changes or the browser. A 1px line runs along the header's bottom edge. In Files and Changes, from 560px wide the
+  list sits beside the content, 260px wide and draggable; narrower, it stacks above.
 
 Every line you can drag is 1px in the `border` color and turns accent under the pointer: the edges of the sidebar and the
 panel, the one between Spaces and Agents, and the one between the panel's list and its content.
@@ -69,7 +69,7 @@ The keys are part of the layout: without them, everything offstage needs the mou
 | `cmd-b` | `layout.toggle:sidebar` | shows or hides spaces and agents |
 | `cmd-e` | `offstage-line.files` | opens Files, switches to it, or closes the panel if it is already shown |
 | `cmd-g` | `offstage-line.changes` | the same for Changes |
-| `cmd-shift-b` | `offstage-line.browser` | opens or closes the browser in the panel |
+| `cmd-shift-b` | `offstage-line.browser` | the same for the browser, starting one if the space has none |
 | `cmd-shift-e` | `offstage-line.external` | opens the browser's page in the system's browser |
 | `cmd-alt-b` | `layout.toggle:panel` | shows or hides the panel on its last view |
 | `cmd-shift-n` | `mod.open:offstage-worktree` | opens the new worktree dialog |
@@ -84,7 +84,7 @@ The keys are part of the layout: without them, everything offstage needs the mou
 - **Spaces:** click selects, drag reorders within a machine, right-click or the row's kebab opens the menu (rename,
   worktrees, color, close).
 - **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
-- **Panel buttons:** the lit one closes the panel; the other switches view.
+- **Panel buttons:** the lit one closes the panel; the others switch view.
 - **Browser** (optional, needs terminal-browser): the globe button is a panel button like the other two. Each space has its own
   browser, shared by its tabs. It keeps running while the panel is closed or shows something else, and is ended within 5s of
   its space closing. Opening the panel with the button or key starts one if the space has none. Switching to a space without
@@ -130,14 +130,16 @@ columns (row, 1px divider: border, accent on hover)
 │  └─ main                                {tab: "active"}, gap 1, veil 0.45, no lone frame
 └─ panel (column, hidden)
    ├─ panel-top (30px, window_drag)       offstage-line {part: "panel"}
-   └─ panel-body (stack)                  files: offstage-files, changes: offstage-changes
+   └─ panel-body (stack)                  files: offstage-files, changes: offstage-changes,
+                                          browser: offstage-browser
 ```
 
 `main` has the `border` color behind its panes, so the 1px gap is the line between splits.
 
 | Mod | Role | Started from |
 |---|---|---|
-| `offstage-line` | strip, sidebar top and panel header; takes the commands `files`, `changes`, `browser` and `external`; `browser.js` runs the browser panes, `link.js` opens local links | original |
+| `offstage-line` | strip, sidebar top and panel header; takes the commands `files`, `changes`, `browser` and `external`; `browser.js` starts, places and ends the browsers, `link.js` opens local links | original |
+| `offstage-browser` | the browser's place in the panel, with the texts for when there is none or it is resizing; `open.sh` and `action.sh` are for agents, `lock.sh` is theirs | original |
 | `offstage-edge` | one side of the window's outline on Linux; empty on macOS and Windows | original |
 | `offstage-badge` | keeps the Dock badge current; draws only the last pixel of the strip's line | original |
 | `offstage-sidebar` | spaces, agents, footer; its menus with `{menu: "space", space}` or `{menu: "machines"}` | `sheet-side` |
@@ -150,12 +152,12 @@ columns (row, 1px divider: border, accent on hover)
 - **Shipped mods it opens or takes icons from:** `menu`, `picker`, `agents` (its sort menu), `machine-add`,
   `workspace-chrome`, `pane`, `files`, `tabs` (the window buttons' icons).
 - **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `browser.installed`
-  shows the browser button. `strip.height` is where notifications start, `strip.line` whether the strip has its line. `files.open` (`{on, file, line?}`) and
-  `changes.open` (`{on, file}`) ask a view for an absolute path; the view clears them. If another mod sets `prefix.open` to
-  true, tabs show their numbers.
-- **Programs:** `git`, `sh` (PowerShell lists folders on Windows without WSL mode), `hc` and `open` (macOS); `bat` for
-  syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set; `terminal-browser` and `ps` for
-  the browser, and `open` or `xdg-open` for its page. Nothing installs them. When adding the layout, check for `bat` and
+  shows the browser button, and `browser.size` is the room its window gets. `strip.height` is where notifications start,
+  `strip.line` whether the strip has its line. `files.open` (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a
+  view for an absolute path; the view clears them. If another mod sets `prefix.open` to true, tabs show their numbers.
+- **Programs:** `git`, `sh` (PowerShell lists folders on Windows without WSL mode), `hc` and `open` (macOS), and `herdr-app`
+  in `open.sh`; `bat` for syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set; `terminal-browser` and `ps`
+  for the browser, and `open` or `xdg-open` for its page. Nothing installs them. When adding the layout, check for `bat` and
   offer to install it.
 - **Offer `terminal-browser` as an optional extra**, and install it only if the person says yes: it's a large app, it shares
   their sign-ins with agents, and its first command installs agent skills and edits editor settings. The README's Browser
@@ -212,7 +214,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - `writeTextFile` only writes on this computer (the distro in WSL mode), hence no built-in editor for other machines.
 - On Windows without WSL mode there is no `sh`, so files and diffs show in plain text even with `bat` installed.
 - Built on Herdr 0.1.21. Tested on macOS, on Linux (KDE Plasma, Wayland) and on Windows 11, with and without
-  WSL mode.
+  WSL mode. The browser panel is tested on macOS only, with terminal-browser 0.20.1.
 - The layout can't round the window's corners on Linux. A transparent `background` with a root `radius` gets close, but
   full-screen programs such as Neovim fill the bottom corners, the radius stays when maximized, and the line between
   splits is lost. Herdr would have to clip the window itself.
@@ -220,7 +222,8 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 ## Done when
 
 - `herdr-app check` passes for all ten mods, and `herdr-app status` lists no errors with the layout shown.
-- With one space and one tab, only the terminal, the sidebar button and the two panel buttons show.
+- With one space and one tab, only the terminal, the sidebar button and the panel buttons show: Files, Changes and, with
+  `terminal-browser` installed, the browser.
 - `cmd-b`, `cmd-e` and `cmd-g` each open their part and close it again.
 - Splitting draws a 1px line that meets another under the strip, and the unfocused pane fades. Zooming a pane or closing the
   split removes the strip's line, and nothing in the strip moves.
