@@ -19,7 +19,16 @@ mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it wit
 - After a live reload the old copy of a mod can still take commands meant for `nextCommand()`. Restart the test app before
   testing keys.
 - `browser.png` is the same demo project with a webpage of its own in the browser view. Give that test app its own `HOME` too,
-  so terminal-browser starts with an empty profile.
+  so terminal-browser starts with an empty profile. On macOS, give that `HOME` a throwaway keychain before starting the app, or
+  macOS shows a "Keychain Not Found" popup. Keep `HOME=` on every line, so your real keychain settings aren't touched:
+
+  ```sh
+  T=<absolute path of the test home>; K="$T/Library/Keychains/login.keychain-db"
+  mkdir -p "$T/Library/Keychains" "$T/Library/Preferences"
+  HOME="$T" security create-keychain -p '' "$K"
+  HOME="$T" security default-keychain -s "$K"
+  HOME="$T" security set-keychain-settings "$K"
+  ```
 - `preview-linux.png` is `preview.png` on Linux. There `herdr-app shot` is enough, because the layout draws the buttons.
   Use the same demo project, default fonts, 120% zoom and a 1920x1200 window.
 - `open-windows.png` is `open.png` in the native Windows app, never the Linux app under WSLg. Capture the window with
