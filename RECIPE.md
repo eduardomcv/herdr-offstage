@@ -1,7 +1,7 @@
 # Offstage
 
 A terminal-first window. At rest there is only the terminal and a 30px strip above it: a sidebar button, the space's name,
-the tabs, and two buttons for Files and Changes. Splits are separated by a 1px line, with no headers or frames, and the
+the tabs, and buttons for the browser, Files and Changes. Splits are separated by a 1px line, with no headers or frames, and the
 panes you aren't using fade. The sidebar and the panel slide the terminal aside only when
 called, each with one key: `cmd-b` for spaces and agents, `cmd-e` for files, `cmd-g` for changes.
 
@@ -62,6 +62,7 @@ The keys are part of the layout: without them, everything offstage needs the mou
 | `cmd-b` | `layout.toggle:sidebar` | shows or hides spaces and agents |
 | `cmd-e` | `offstage-line.files` | opens Files, switches to it, or closes the panel if it is already shown |
 | `cmd-g` | `offstage-line.changes` | the same for Changes |
+| `cmd-shift-b` | `offstage-line.browser` | opens a browser pane, hides it, or shows it again |
 | `cmd-alt-b` | `layout.toggle:panel` | shows or hides the panel on its last view |
 | `cmd-shift-n` | `mod.open:offstage-worktree` | opens the new worktree dialog |
 
@@ -76,6 +77,12 @@ The keys are part of the layout: without them, everything offstage needs the mou
   worktrees, color, close).
 - **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
 - **Panel buttons:** the lit one closes the panel; the other switches view.
+- **Browser:** the globe button, lit while the tab has a browser pane, runs terminal-browser in a split to the right.
+  Hiding takes the pane away and leaves the browser running; showing brings back the same pages. Each tab has its own,
+  and a hidden one is ended within 5s of its tab closing. A browser that is the tab's only pane isn't hidden. The button
+  shows only if `terminal-browser` is installed and the space is on this computer.
+- Cmd-clicking a `localhost`, `*.localhost`, `127.0.0.1`, `0.0.0.0` or `[::1]` link opens it in the tab's browser, as a new
+  browser tab if one is open. Other links go to the system's browser.
 - **Files:** the tree starts at the root of the focused pane's repo, opened down to its folder. The filter searches what
   git doesn't ignore. Edit opens `$VISUAL` or `$EDITOR` in a new tab. With neither set, the preview becomes Herdr's
   `Editor`, with Save (also `⌘S` / `Ctrl+S`) and Discard, or Close when nothing changed. On another machine it asks for
@@ -115,7 +122,7 @@ columns (row, 1px divider: border, accent on hover)
 
 | Mod | Role | Started from |
 |---|---|---|
-| `offstage-line` | strip, sidebar top and panel header; takes the commands `files` and `changes` | original |
+| `offstage-line` | strip, sidebar top and panel header; takes the commands `files`, `changes` and `browser`; `browser.js` runs the browser panes, `link.js` opens local links | original |
 | `offstage-edge` | one side of the window's outline on Linux; empty on macOS and Windows | original |
 | `offstage-badge` | draws nothing, keeps the Dock badge current | original |
 | `offstage-sidebar` | spaces, agents, footer; its menus with `{menu: "space", space}` or `{menu: "machines"}` | `sheet-side` |
@@ -127,18 +134,19 @@ columns (row, 1px divider: border, accent on hover)
 
 - **Shipped mods it opens or takes icons from:** `menu`, `picker`, `agents` (its sort menu), `machine-add`,
   `workspace-chrome`, `pane`, `files`, `tabs` (the window buttons' icons).
-- **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `strip.height`
+- **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `browser.installed` shows
+  the browser button. `strip.height`
   is where notifications start. `files.open` (`{on, file, line?}`) and `changes.open` (`{on, file}`) ask a view for an
   absolute path; the view clears them. If another mod sets `prefix.open` to true, tabs show their numbers.
 - **Programs:** `git`, `sh` (PowerShell lists folders on Windows without WSL mode), `hc` and `open` (macOS); `bat` for
-  syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set. Nothing installs them. When adding the layout, check
+  syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set; `terminal-browser` and `ps` for the browser. Nothing installs them. When adding the layout, check
   for `bat` and offer to install it.
 - **Files outside `mods/` and `layouts/offstage.json`:** `keys.json`, to merge into the person's, asking before replacing a
   key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
   named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.
 
 On Linux and Windows, Herdr's own `ctrl-shift-b` toggles the sidebar. Suggest `ctrl-shift-e` for files and `ctrl-shift-g`
-for changes, and ask which free keys to use for the other two. `ctrl-shift-e` is Herdr's split down, so always bind
+for changes, `ctrl-alt-b` for the browser, and ask which free keys to use for the other two. `ctrl-shift-e` is Herdr's split down, so always bind
 `ctrl-shift-s` to `pane.split:down` with it.
 
 ## Watch out
@@ -159,6 +167,10 @@ for changes, and ask which free keys to use for the other two. `ctrl-shift-e` is
 - `bat`'s themes are fixed to Catppuccin Mocha and Latte. With another theme, change the names in `offstage-files`
   and `offstage-changes`, to truecolor themes: the mods ignore the 16-color codes of `ansi` and `base16`.
 - Mods can't share code: the row and `bat` code is the same in `offstage-files` and `offstage-changes`. Change both.
+- A hidden browser is a parked terminal. Parking drops Herdr's tab label, so `browser.js` adds its own, `offstage.tab`.
+- The layout's `veil` can't skip one pane, so a browser fades like the rest. The option `fade_panes` turns it off for all.
+- terminal-browser draws garbled in a new pane while the Herdr window is in the background, until Herdr draws a few frames.
+- Don't check for terminal-browser by running it: its first command installs agent skills and edits editor settings.
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
 - Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.
 - At 760px the panel leaves little room for the terminal in a small window. Drag its edge; Herdr remembers it.
@@ -185,4 +197,6 @@ for changes, and ask which free keys to use for the other two. `ctrl-shift-e` is
 - With the sidebar hidden, a blocked agent in another tab puts a dot on its button and a notification at the top right.
 - Editing a tracked file puts a dot on the Changes button within a few seconds. Opening Changes shows its diff, colored if
   `bat` is installed.
+- With `terminal-browser` installed, `cmd-shift-b` opens a browser on the right, hides it, and shows it with the same page.
+  Cmd-clicking `http://localhost:3000` in a terminal opens it there.
 - Switching the system between light and dark changes the whole window, code included.

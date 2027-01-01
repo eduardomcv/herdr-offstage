@@ -46,21 +46,37 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
 | `⌘B` | spaces and agents |
 | `⌘E` | files |
 | `⌘G` | changes |
+| `⌘⇧B` | a web browser beside the terminal (see [Browser](#browser)) |
 | `⌘⌥B` | the panel, on its last view |
 | `⌘⇧N` | the new worktree dialog |
 
-These are macOS keys. On Linux and Windows, `Ctrl+Shift+B` already shows the sidebar. For files and changes, add
+These are macOS keys. On Linux and Windows, `Ctrl+Shift+B` already shows the sidebar. For files, changes and the browser, add
 these. `Ctrl+Shift+E` is Herdr's key for splitting down, so that moves to `Ctrl+Shift+S` while Offstage is shown:
 
 ```json
 "layout:offstage": {
   "ctrl-shift-e": "offstage-line.files",
   "ctrl-shift-g": "offstage-line.changes",
+  "ctrl-alt-b": "offstage-line.browser",
   "ctrl-shift-s": "pane.split:down"
 }
 ```
 
 Bind the other two commands in `keys.json` to keys you have free.
+
+## Browser
+
+With [terminal-browser](https://terminal-browser.com) installed, a globe button appears in the strip. It opens a browser in a pane
+to the right, and hides it again with its pages still open. Each tab has its own; closing the tab closes it.
+
+- Cmd-click (`Ctrl`-click on Linux and Windows) a `localhost` link in a terminal to open it there. Other links still go to your
+  usual browser.
+- Agents in the same tab can use it too, with terminal-browser's own commands. It shares your sign-ins with them.
+- Herdr takes `⌘W` and `⌘T` first, and `⌘W` closes the whole Herdr tab. In the browser, use `Ctrl+T` for a new tab, and give
+  closing one a key with `terminal-browser config set shortcuts.tab.close "cmd+w,ctrl+w"`.
+- The page fades while you type in another pane, like any pane. Settings → Look → **Fade unfocused panes** turns that off.
+
+It only opens in spaces on this computer.
 
 ## Editing files
 
@@ -101,6 +117,7 @@ Herdr doesn't install programs for a layout, so check these yourself:
 - On Windows, Herdr's WSL mode (Settings → Machines) is recommended, with `git` and `bat` installed in the distro.
   Without it, Files lists folders through PowerShell, and files and diffs show in plain text, because `bat` is run
   through `sh`.
+- `terminal-browser` is optional: see [Browser](#browser). Tested with 0.20.1 on macOS only.
 - An editor is optional: see [Editing files](#editing-files).
 
 Tested on:
@@ -115,6 +132,7 @@ Tested on:
   machines and pins, and `open` for Show in Finder. On other machines, these run there. The mods make no network
   requests of their own.
 - **Edit** in Files runs your shell with its profile to read `$VISUAL` and `$EDITOR`. Without them, saving writes the file.
+- The browser button and local links run `terminal-browser`, and `ps` to tell its browsers apart.
 - **Commit** in Changes stages everything (`git add -A`), then commits.
 - **Remove worktree** closes the space and deletes the checkout, including uncommitted changes, after a warning.
 

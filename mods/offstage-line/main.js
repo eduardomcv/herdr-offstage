@@ -1,6 +1,7 @@
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { agents, checking, exec, focused, home, layout, nextCommand, openOverlay, panes, props, run, setShared, settings, shared, spaces, theme, window } from "herdr";
+import { closeOrphans, installed, shownBrowsers, toggleBrowser } from "./browser.js";
 
 // The three macOS window buttons and the gap after them, in unzoomed px.
 const LIGHTS_WIDTH = 64;
@@ -80,14 +81,17 @@ export default class OffstageLine extends View {
     this.pressed = this.over = this.hovered = null;
     this.follow = true; // keep the active tab in view, until the person scrolls away
     if (props()?.part !== "tabs" || checking()) return;
-    // keys.json: "offstage-line.changes" and "offstage-line.files".
+    // keys.json: "offstage-line.changes", "offstage-line.files" and "offstage-line.browser".
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
         if (command === "changes" || command === "files") togglePanel(command);
+        if (command === "browser") await toggleBrowser().catch((error) => console.log(`browser: ${error}`));
       }
     });
+    cx.spawn(async () => setShared("browser.installed", await installed()));
     cx.timer.every(500, (cx) => this.checkChanges(cx));
+    cx.timer.every(5000, closeOrphans);
   }
 
   // offstage-changes only runs once the panel has been opened, so the badge needs its own look at the repo.
@@ -275,7 +279,11 @@ export default class OffstageLine extends View {
   // The same buttons in the same place whether the panel is open or not.
   panelToggles(t, view) {
     const dirty = shared("changes.dirty") === true;
+    const space = spaces().find((s) => s.active);
+    const browser = shownBrowsers(space?.tabs.find((x) => x.active)?.id).length > 0;
     return h_flex().flex_none().gap(2)
+      .when(browser || (shared("browser.installed") === true && Boolean(space) && !space.machine), (el) => el
+        .child(this.toggle(t, "browser", "mods/offstage-line/globe.svg", "browser", browser, () => toggleBrowser())))
       .child(this.toggle(t, "files", "mods/files/folder.svg", "files", view === "files", () => togglePanel("files")))
       .child(this.toggle(t, "changes", "mods/offstage-changes/changes.svg", dirty ? "uncommitted changes" : "changes", view === "changes",
         () => togglePanel("changes"), dirty && view !== "changes" ? t.accent : null));
