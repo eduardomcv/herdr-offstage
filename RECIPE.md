@@ -186,8 +186,8 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - The browser is a terminal without a pane, in a frameless Herdr window that `offstage-line` keeps exactly over
   `offstage-browser`. Don't use a layout's `terminal` block for it: when that terminal ends, Herdr deletes the block from the
   layout's file. The place is worked out from the window's right and bottom edges, so the panel has to stay there.
-- A window can't be resized or given the keyboard by a mod. It closes while the panel's edge is dragged and reopens after, and
-  the page needs a click before typing.
+- A window can't be resized or given the keyboard by a mod. It closes while the panel's edge is dragged, leaving
+  "Resizing the browser…" in its place, and reopens after. The page needs a click before typing.
 - The browser's terminal has the label `offstage.tab`, not Herdr's `herdr.tab`, which would give it a pane. So
   terminal-browser doesn't count it as in the tab: its `ls` leaves it out, and its commands need `--browser <id>`.
 - terminal-browser quits if it starts before something draws its terminal. `browser.js` waits for the panel to resize it from
