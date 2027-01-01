@@ -25,7 +25,8 @@ Left to right, three full-height columns. The first and last start hidden.
   their repo, branch and ahead/behind only when the name doesn't already say so. Worktree spaces nest under their repo's.
 - **Space**: the strip, then the shown tab's terminals. Terminal padding is 14px at the sides and 4px above and below.
 - **Panel**, 760px (280 to 1400). A 30px header with the view's name, its details and the view buttons, then
-  Files, Changes or the browser. A 1px line runs along the header's bottom edge. In Files and Changes, from 560px wide the
+  Files, Changes or the browser. The details are the repo's name for Files, the number of files and lines for Changes, and
+  the space's name for the browser. A 1px line runs along the header's bottom edge. In Files and Changes, from 560px wide the
   list sits beside the content, 260px wide and draggable; narrower, it stacks above.
 
 Every line you can drag is 1px in the `border` color and turns accent under the pointer: the edges of the sidebar and the
@@ -86,11 +87,11 @@ layout is shown:
   worktrees, color, close).
 - **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
 - **Panel buttons:** the lit one closes the panel; the others switch view.
-- **Browser** (optional, needs terminal-browser): the globe button is a panel button like the other two. Each space has its own
-  browser, shared by its tabs. It keeps running while the panel is closed or shows something else, and is ended within 5s of
-  its space closing. Opening the panel with the button or key starts one if the space has none. Switching to a space without
-  one, or quitting the browser, leaves "No browser in this space" and a button to open it. The globe shows only if
-  `terminal-browser` is installed and the space is on this computer.
+- **Browser** (optional, needs terminal-browser): the globe button is a panel button like the other two. Each space has its
+  own browser, shared by its tabs, so unlike Files and Changes it doesn't follow the focused pane. It keeps running while the
+  panel is closed or shows something else, and is ended within 5s of its space closing. Opening the panel with the button or
+  key starts one if the space has none. Switching to a space without one, or quitting the browser, leaves "No browser in this
+  space" and a button to open it. The globe shows only if `terminal-browser` is installed and the space is on this computer.
 - Agents run `mods/offstage-browser/open.sh [url]`, which opens a webpage in the browser of the space they run in, starting it
   if needed, shows the panel if that space is in view, and prints `--browser <id> --tab <id>`. A sub-agent gets its parent's space.
   It never changes the space or tab the person is looking at. They drive their webpage with `action.sh` and those options.
