@@ -44,9 +44,14 @@ else
     exec terminal-browser attach "$1"' sh "$id" >/dev/null || fail "Herdr couldn't add the browser to the panel."
 fi
 
-# The page in front.
-[ -n "$page" ] || page=$(terminal-browser ls --all --json | awk -F'"' -v id="$id" '
+# The page in front. A browser that has just started takes a moment to list it.
+tries=0
+while [ -z "$page" ] && [ $tries -lt 25 ]; do
+  [ $tries -eq 0 ] || sleep 0.2
+  tries=$((tries + 1))
+  page=$(terminal-browser ls --all --json | awk -F'"' -v id="$id" '
   $2 == "key" { here = $4 == id } here && $2 == "id" { n = $3; gsub(/[^0-9]/, "", n) } here && $2 == "active" && $3 ~ /true/ { print n; exit }')
+done
 
 # The panel is the window's, not the space's, so leave it alone while the person is in another space.
 if herdr-app status 2>/dev/null | grep -q "^  \"space\": \"$space\""; then
