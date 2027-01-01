@@ -61,8 +61,9 @@ chrome sits on the terminal's own background. Fonts and sizes are the person's.
 | done | 7px dot, `done` color | the same dot |
 | idle | the program's icon | hollow dot, in a section folded by default |
 
-The keys are part of the layout: without them, everything offstage needs the mouse. They are in `keys.json`, under
-`layout:offstage`, so they apply only while the layout is shown:
+The keys are part of the layout: without them, everything offstage needs the mouse. They are in `keys.json` for
+macOS, shown here, and in `keys.linux.json` for Linux and Windows, under `layout:offstage`, so they apply only while the
+layout is shown:
 
 | Key | Action | What it does |
 |---|---|---|
@@ -162,13 +163,15 @@ columns (row, 1px divider: border, accent on hover)
 - **Offer `terminal-browser` as an optional extra**, and install it only if the person says yes: it's a large app, it shares
   their sign-ins with agents, and its first command installs agent skills and edits editor settings. The README's Browser
   section has the commands, and the lines for their agents' instructions. Look for it with `command -v`, never by running it. Everything else works without it.
-- **Files outside `mods/` and `layouts/offstage.json`:** `keys.json`, to merge into the person's, asking before replacing a
-  key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
+- **Files outside `mods/` and `layouts/offstage.json`:** `keys.json` on macOS or `keys.linux.json` on Linux and Windows,
+  to merge into the person's `keys.json`, asking before replacing a key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
   named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.
 
-On Linux and Windows, Herdr's own `ctrl-shift-b` toggles the sidebar. Suggest `ctrl-shift-e` for files and `ctrl-shift-g`
-for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask which free keys to use for the other two.
-`ctrl-shift-e` is Herdr's split down, so always bind `ctrl-shift-s` to `pane.split:down` with it.
+On Linux and Windows, Herdr's own `ctrl-shift-b` toggles the sidebar. `keys.linux.json` has `ctrl-shift-e` for files,
+`ctrl-shift-g` for changes, `ctrl-shift-d` for the browser and `ctrl-shift-y` for its page. Ask which free keys to use for the
+other two. `ctrl-shift-e` is Herdr's split down, so always bind `ctrl-shift-s` to `pane.split:down` with it. Don't use
+`ctrl-alt` keys: on Windows that is AltGr, and where it types a character, as `ctrl-alt-e` does on many European keyboards, a
+focused terminal gets the character and the key does nothing.
 
 ## Watch out
 

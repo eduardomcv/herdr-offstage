@@ -1,0 +1,9 @@
+{
+  "layout:offstage": {
+    "ctrl-shift-e": "offstage-line.files",
+    "ctrl-shift-g": "offstage-line.changes",
+    "ctrl-shift-d": "offstage-line.browser",
+    "ctrl-shift-y": "offstage-line.external",
+    "ctrl-shift-s": "pane.split:down"
+  }
+}

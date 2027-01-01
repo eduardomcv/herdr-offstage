@@ -38,7 +38,8 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
    On Windows the folder is `%USERPROFILE%\.config\herdr-app`, also in WSL mode. From WSL, copy to
    `/mnt/c/Users/<you>/.config/herdr-app/`. Don't link the files: Herdr for Windows can't follow links made in WSL.
 
-2. Merge [`keys.json`](keys.json) into `~/.config/herdr-app/keys.json`: add its `layout:offstage` section beside the others.
+2. Merge the keys into `~/.config/herdr-app/keys.json`: add the `layout:offstage` section of [`keys.json`](keys.json) on macOS,
+   or of [`keys.linux.json`](keys.linux.json) on Linux and Windows, beside the others.
    The keys apply only while Offstage is shown, so they don't change your other layouts.
 3. Install [`bat`](https://github.com/sharkdp/bat), which colors files and diffs (`brew install bat`). In WSL mode, install it
    inside the distro.
@@ -48,30 +49,22 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
 
 ## Keys
 
-| Key | Shows or hides |
-|---|---|
-| `⌘B` | spaces and agents |
-| `⌘E` | files |
-| `⌘G` | changes |
-| `⌘⇧B` | the browser, in the panel (see [Browser](#browser)) |
-| `⌘⇧E` | the browser's page, in your usual browser |
-| `⌘⌥B` | the panel, on its last view |
-| `⌘⇧N` | the new worktree dialog |
+| macOS | Linux and Windows | Shows or hides |
+|---|---|---|
+| `⌘B` | `Ctrl+Shift+B` | spaces and agents |
+| `⌘E` | `Ctrl+Shift+E` | files |
+| `⌘G` | `Ctrl+Shift+G` | changes |
+| `⌘⇧B` | `Ctrl+Shift+D` | the browser, in the panel (see [Browser](#browser)) |
+| `⌘⇧E` | `Ctrl+Shift+Y` | the browser's page, in your usual browser |
+| `⌘⌥B` | not set | the panel, on its last view |
+| `⌘⇧N` | not set | the new worktree dialog |
 
-These are macOS keys. On Linux and Windows, `Ctrl+Shift+B` already shows the sidebar. For files, changes and the browser, add
-these. `Ctrl+Shift+E` is Herdr's key for splitting down, so that moves to `Ctrl+Shift+S` while Offstage is shown:
+On Linux and Windows:
 
-```json
-"layout:offstage": {
-  "ctrl-shift-e": "offstage-line.files",
-  "ctrl-shift-g": "offstage-line.changes",
-  "ctrl-alt-b": "offstage-line.browser",
-  "ctrl-alt-e": "offstage-line.external",
-  "ctrl-shift-s": "pane.split:down"
-}
-```
-
-Bind the other two commands in `keys.json` to keys you have free.
+- `Ctrl+Shift+B` is Herdr's own key, so it isn't in `keys.linux.json`.
+- `Ctrl+Shift+E` is Herdr's key for splitting down. That moves to `Ctrl+Shift+S` while Offstage is shown.
+- To set the last two, add `layout.toggle:panel` and `mod.open:offstage-worktree` with keys you have free. Avoid `Ctrl+Alt`: on
+  Windows it is AltGr, which types characters such as `€`.
 
 ## Browser
 
@@ -96,7 +89,7 @@ Using it:
 
 - Cmd-click (`Ctrl`-click on Linux and Windows) a `localhost` link in a terminal to open it there. Other links still go to your
   usual browser. To send local ones there too, set Settings → Look → **Local links** to System browser.
-- `⌘⇧E` opens the page you're on in your usual browser.
+- `⌘⇧E` (`Ctrl+Shift+Y`) opens the page you're on in your usual browser.
 - Click the page to type in it. Opening the panel leaves the keyboard in your terminal.
 - Agents can use it too, once you [tell them how](#agents-and-the-browser). It shares your sign-ins with them.
 - Herdr takes `⌘W` and `⌘T` first, and `⌘W` closes the whole Herdr tab. In the browser, use `Ctrl+T` for a new tab, and give
