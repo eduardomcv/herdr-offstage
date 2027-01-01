@@ -1,17 +1,16 @@
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { agents, checking, exec, focused, home, layout, nextCommand, openOverlay, panes, props, run, setShared, settings, shared, spaces, theme, window } from "herdr";
-import { closeOrphans, installed, openOutside, shownBrowsers, toggleBrowser } from "./browser.js";
+import { browserWindow, closeOrphans, installed, openBrowser, openOutside, placeBrowser, toggleBrowser } from "./browser.js";
+import { findNode, shownPanel, togglePanel } from "./panel.js";
 
 // The three macOS window buttons and the gap after them, in unzoomed px.
 const LIGHTS_WIDTH = 64;
 const TAB_GAP = 4;
+const TITLES = { files: "Files", changes: "Changes", browser: "Browser" };
 const STRIP_HEIGHT = 30, STRIPS = ["top", "sidebar-top", "panel-top"];
 // From the layout's traffic_lights to the buttons' middle, in unzoomed px.
 const LIGHTS_MIDDLE = 8;
-
-const findNode = (node, id) =>
-  node?.id === id ? node : (node?.children ?? []).reduce((found, child) => found ?? findNode(child, id), null);
 
 // Drops the status glyph agents put in front of their title.
 const clean = (title) => (title ?? "").replace(/^[^\p{L}\p{N}~/]+/u, "").trim();
@@ -35,17 +34,6 @@ function tabTooltip(label, lead) {
   const title = clean(lead?.title);
   const cwd = lead?.cwd?.replace(home(), "~");
   return [...new Set([label, title, cwd, lead?.branch])].filter(Boolean).join(" · ");
-}
-
-const shownPanel = (root) => {
-  const panel = findNode(root, "panel");
-  return panel && !panel.hidden ? findNode(root, "panel-body")?.active : null;
-};
-
-function togglePanel(child) {
-  if (shownPanel(layout()) === child) return run("layout.hide", { id: "panel" });
-  run("layout.select", { stack: "panel-body", child });
-  run("layout.show", { id: "panel" });
 }
 
 // The folder offstage-changes shows: the focused terminal's, on its machine.
@@ -85,17 +73,34 @@ export default class OffstageLine extends View {
     this.follow = true; // keep the active tab in view, until the person scrolls away
     if (props()?.part !== "tabs" || checking()) return;
     // keys.json: "offstage-line.changes", "offstage-line.files", "offstage-line.browser" and "offstage-line.external".
+    // offstage-browser sends "open-browser".
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
         if (command === "changes" || command === "files") togglePanel(command);
-        const action = { browser: toggleBrowser, external: openOutside }[command];
+        const action = { browser: toggleBrowser, "open-browser": openBrowser, external: openOutside }[command];
         if (action) await action().catch((error) => console.log(`${command}: ${error}`));
       }
     });
     cx.spawn(async () => setShared("browser.installed", await installed()));
     cx.timer.every(500, (cx) => this.checkChanges(cx));
     cx.timer.every(5000, closeOrphans);
+  }
+
+  followBrowser(target, cx) {
+    const key = JSON.stringify(target);
+    if (key === this.browserKey) return;
+    const resized = Boolean(target) && target.terminal === this.browser?.terminal;
+    this.browser = target;
+    this.browserKey = key;
+    // A window can't be resized, only reopened, so it is gone while the panel's edge is dragged.
+    if (resized) cx.timer.after(0, () => placeBrowser(null));
+    cx.timer.after(resized ? 120 : 0, () => { if (this.browserKey === key) placeBrowser(target); });
+  }
+
+  // A layout switch closes the window too.
+  async close() {
+    if (props()?.part === "tabs") placeBrowser(null);
   }
 
   // offstage-changes only runs once the panel has been opened, so the badge needs its own look at the repo.
@@ -265,11 +270,11 @@ export default class OffstageLine extends View {
       .child(globalThis.window.paint_path(rect, paint).absolute().top(0).left(0).size_full());
   }
 
-  // Shared by both views of the panel. The details come from offstage-changes and offstage-files, which draw the rest.
+  // Shared by all views of the panel. The details come from offstage-changes and offstage-files, which draw the rest.
   panelHeader(t, view) {
     const { files = 0, add = 0, del = 0 } = shared("changes.summary") ?? {};
     return h_flex().relative().size_full().min_w(0).pl(14).pr(10).gap(8).items_center().text_size(12.5).text_color(t.foreground)
-      .child(div().flex_none().font_medium().child(view === "files" ? "Files" : "Changes"))
+      .child(div().flex_none().font_medium().child(TITLES[view] ?? ""))
       .child(div().flex_1())
       .when(view === "changes", (el) => el
         .child(div().flex_none().text_size(11).text_color(t.dim).child(`${files} file${files === 1 ? "" : "s"}`))
@@ -285,10 +290,9 @@ export default class OffstageLine extends View {
   panelToggles(t, view) {
     const dirty = shared("changes.dirty") === true;
     const space = spaces().find((s) => s.active);
-    const browser = shownBrowsers(space?.tabs.find((x) => x.active)?.id).length > 0;
     return h_flex().flex_none().gap(2)
-      .when(browser || (shared("browser.installed") === true && Boolean(space) && !space.machine), (el) => el
-        .child(this.toggle(t, "browser", "mods/offstage-line/globe.svg", "browser", browser, () => toggleBrowser())))
+      .when(view === "browser" || (shared("browser.installed") === true && Boolean(space) && !space.machine), (el) => el
+        .child(this.toggle(t, "browser", "mods/offstage-line/globe.svg", "browser", view === "browser", () => toggleBrowser())))
       .child(this.toggle(t, "files", "mods/files/folder.svg", "files", view === "files", () => togglePanel("files")))
       .child(this.toggle(t, "changes", "mods/offstage-changes/changes.svg", dirty ? "uncommitted changes" : "changes", view === "changes",
         () => togglePanel("changes"), dirty && view !== "changes" ? t.accent : null));
@@ -315,7 +319,10 @@ export default class OffstageLine extends View {
     if (props()?.part === "sidebar") return h_flex().size_full().items_center().child(this.sidebarToggle(t, root, true));
     if (props()?.part === "panel") return this.panelHeader(t, findNode(root, "panel-body")?.active);
 
-    if (!checking()) fitStrips(root);
+    if (!checking()) {
+      fitStrips(root);
+      this.followBrowser(browserWindow(root), cx);
+    }
     const all = spaces();
     const allPanes = panes();
     const space = all.find((s) => s.active);

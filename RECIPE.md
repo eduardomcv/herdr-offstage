@@ -20,8 +20,8 @@ Left to right, three full-height columns. The first and last start hidden.
   and Settings. Spaces are 30px rows with an 18px colored square and letter (or a color dot, a layout option), and show
   their repo, branch and ahead/behind only when the name doesn't already say so. Worktree spaces nest under their repo's.
 - **Space**: the strip, then the shown tab's terminals. Terminal padding is 14px at the sides and 4px above and below.
-- **Panel**, 760px (280 to 1400). A 30px header with the view's name, its details and the two view buttons, then
-  Files or Changes. A 1px line runs along the header's bottom edge. From 560px wide the list sits beside the content, 260px wide and draggable;
+- **Panel**, 760px (280 to 1400). A 30px header with the view's name, its details and the view buttons, then
+  Files, Changes or the browser. A 1px line runs along the header's bottom edge. From 560px wide the list sits beside the content, 260px wide and draggable;
   narrower, it stacks above.
 
 Every line you can drag is 1px in the `border` color and turns accent under the pointer: the edges of the sidebar and the
@@ -65,8 +65,8 @@ The keys are part of the layout: without them, everything offstage needs the mou
 | `cmd-b` | `layout.toggle:sidebar` | shows or hides spaces and agents |
 | `cmd-e` | `offstage-line.files` | opens Files, switches to it, or closes the panel if it is already shown |
 | `cmd-g` | `offstage-line.changes` | the same for Changes |
-| `cmd-shift-b` | `offstage-line.browser` | opens a browser pane, hides it, or shows it again |
-| `cmd-shift-e` | `offstage-line.external` | opens the browser pane's page in the system's browser |
+| `cmd-shift-b` | `offstage-line.browser` | opens or closes the browser in the panel |
+| `cmd-shift-e` | `offstage-line.external` | opens the browser's page in the system's browser |
 | `cmd-alt-b` | `layout.toggle:panel` | shows or hides the panel on its last view |
 | `cmd-shift-n` | `mod.open:offstage-worktree` | opens the new worktree dialog |
 
@@ -81,14 +81,15 @@ The keys are part of the layout: without them, everything offstage needs the mou
   worktrees, color, close).
 - **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
 - **Panel buttons:** the lit one closes the panel; the other switches view.
-- **Browser** (optional, needs terminal-browser): the globe button, lit while the tab has a browser pane, runs
-  terminal-browser in a split to the right. Hiding takes the pane away and leaves the browser running; showing brings back
-  the same pages. Each tab has its own, and a hidden one is ended within 5s of its tab closing. A browser that is the tab's
-  only pane isn't hidden. The button shows only if `terminal-browser` is installed and the space is on this computer.
+- **Browser** (optional, needs terminal-browser): the globe button is a panel button like the other two. Each tab has its own
+  browser, which keeps running while the panel is closed, shows another view or another tab is shown, and is ended within 5s
+  of its tab closing. Opening the panel with the button or key starts one if the tab has none. Switching to a tab without one,
+  or quitting the browser, leaves "No browser in this tab" and a button to open it. The globe shows only if
+  `terminal-browser` is installed and the space is on this computer.
 - Cmd-clicking a `localhost`, `*.localhost`, `127.0.0.1`, `0.0.0.0` or `[::1]` link opens it in the tab's browser, as a new
   browser tab if one is open. Other links go to the system's browser, and so do these when the layout option `local_links`
   is `system`. Herdr doesn't pass the held modifiers to a link handler, so there is no second click for it.
-- Opening the pane's page in the system's browser takes only web addresses and HTML files, because the page sets the address
+- Opening the browser's page in the system's browser takes only web addresses and HTML files, because the page sets the address
   and the opener would launch anything.
 - **Files:** the tree starts at the root of the focused pane's repo, opened down to its folder. The filter searches what
   git doesn't ignore. Edit opens `$VISUAL` or `$EDITOR` in a new tab. With neither set, the preview becomes Herdr's
@@ -164,7 +165,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 
 - Renaming a mod means changing more than the layout: mods open each other by name and use their own `mods/<name>/` paths.
   `link_handlers`, `toast` and the keys name mods too.
-- Keep the ids `sidebar`, `panel`, `panel-body`, `files` and `changes`: the mods and keys use them.
+- Keep the ids `sidebar`, `panel`, `panel-body`, `files`, `changes`, `browser`, `edge-right` and `edge-bottom`: the mods and keys use them.
 - The strip has 9px of right padding, not 10, because the 1px badge block follows it. Otherwise the panel buttons shift
   when the panel opens.
 - macOS doesn't zoom its window buttons. Below 113% zoom `offstage-line` makes the strip, the sidebar's top row and the
@@ -179,10 +180,15 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - `bat`'s themes are fixed to Catppuccin Mocha and Latte. With another theme, change the names in `offstage-files`
   and `offstage-changes`, to truecolor themes: the mods ignore the 16-color codes of `ansi` and `base16`.
 - Mods can't share code: the row and `bat` code is the same in `offstage-files` and `offstage-changes`. Change both.
-- A hidden browser is a parked terminal. Parking drops Herdr's tab label, so `browser.js` adds its own, `offstage.tab`.
-- The layout's `veil` can't skip one pane, so a browser fades like the rest. The option `fade_panes` turns it off for all.
-- terminal-browser draws garbled in a new pane while the Herdr window is in the background, until Herdr draws a few frames.
-- On Linux terminal-browser runs as `bun`, so `browser.js` also recognizes it by its script's path.
+- The browser is a terminal without a pane, in a frameless Herdr window that `offstage-line` keeps exactly over
+  `offstage-browser`. Don't use a layout's `terminal` block for it: when that terminal ends, Herdr deletes the block from the
+  layout's file. The place is worked out from the window's right and bottom edges, so the panel has to stay there.
+- A window can't be resized or given the keyboard by a mod. It closes while the panel's edge is dragged and reopens after, and
+  the page needs a click before typing.
+- The browser's terminal has the label `offstage.tab`, not Herdr's `herdr.tab`, which would give it a pane. So
+  terminal-browser doesn't count it as in the tab, and agents need `ls --all` and `--browser`.
+- terminal-browser quits if it starts before something draws its terminal. `browser.js` waits for the panel to resize it.
+- terminal-browser can draw garbled while the Herdr window is in the background, until Herdr draws a few frames.
 - Don't check for terminal-browser by running it: its first command installs agent skills and edits editor settings.
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
 - Herdr doesn't see a bare filename as a link. Only paths with a folder in them open in Files.
@@ -201,7 +207,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 
 ## Done when
 
-- `herdr-app check` passes for all nine mods, and `herdr-app status` lists no errors with the layout shown.
+- `herdr-app check` passes for all ten mods, and `herdr-app status` lists no errors with the layout shown.
 - With one space and one tab, only the terminal, the sidebar button and the two panel buttons show.
 - `cmd-b`, `cmd-e` and `cmd-g` each open their part and close it again.
 - Splitting draws a 1px line that meets another under the strip, and the unfocused pane fades. Zooming a pane or closing the
@@ -212,6 +218,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - With the sidebar hidden, a blocked agent in another tab puts a dot on its button and a notification at the top right.
 - Editing a tracked file puts a dot on the Changes button within a few seconds. Opening Changes shows its diff, colored if
   `bat` is installed.
-- With `terminal-browser` installed, `cmd-shift-b` opens a browser on the right, hides it, and shows it with the same page.
+- With `terminal-browser` installed, `cmd-shift-b` opens a browser in the panel, hides it, and shows it with the same page.
+  The panes beside it stay as they were, `cmd-e` swaps it for Files, and another tab doesn't show it.
   Cmd-clicking `http://localhost:3000` in a terminal opens it there, and `cmd-shift-e` opens it in the system's browser.
 - Switching the system between light and dark changes the whole window, code included.

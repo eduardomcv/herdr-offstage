@@ -14,7 +14,7 @@ mods work, then `RECIPE.md` for this one. `RECIPE.md` is the spec: update it wit
 - Herdr refuses that `HC_SOCKET` when it finds your running core, so also give the test app its own `XDG_STATE_HOME` and
   `XDG_RUNTIME_DIR`, and unset `HC_TERMINAL_ID`, `HC_TERMINAL_SOCKET` and `HC_SCOPE`. `"frame.welcomed": "finished"` in its
   `shared.json` skips the welcome.
-- Herdr barely draws a window in the background, so a browser pane there looks garbled. Take two or three
+- Herdr barely draws a window in the background, so a browser there looks garbled. Take two or three
   `herdr-app shot`s a second apart and use the last.
 - After a live reload the old copy of a mod can still take commands meant for `nextCommand()`. Restart the test app before
   testing keys.

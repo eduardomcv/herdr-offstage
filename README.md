@@ -37,7 +37,7 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
    The keys apply only while Offstage is shown, so they don't change your other layouts.
 3. Install [`bat`](https://github.com/sharkdp/bat), which colors files and diffs (`brew install bat`). In WSL mode, install it
    inside the distro.
-4. Optional: install [terminal-browser](https://terminal-browser.com) for a web browser beside your terminals. See
+4. Optional: install [terminal-browser](https://terminal-browser.com) for a web browser in the side panel. See
    [Browser](#browser).
 5. Switch to it: `herdr-app do layout.switch --name offstage`
 
@@ -71,8 +71,8 @@ Bind the other two commands in `keys.json` to keys you have free.
 ## Browser
 
 Optional. With [terminal-browser](https://terminal-browser.com) installed, a globe button appears in the strip. It opens a
-browser in a pane to the right, and hides it again with its pages still open. Each tab has its own; closing the tab closes
-it. Without terminal-browser there's no button, and links open in your usual browser.
+browser in the side panel, like Files and Changes, and hides it again with its pages still open. Each tab has its own;
+closing the tab closes it. Without terminal-browser there's no button, and links open in your usual browser.
 
 To install it, use Homebrew on macOS or Linux, or its own installer, then restart Herdr:
 
@@ -92,10 +92,11 @@ Using it:
 - Cmd-click (`Ctrl`-click on Linux and Windows) a `localhost` link in a terminal to open it there. Other links still go to your
   usual browser. To send local ones there too, set Settings → Look → **Local links** to System browser.
 - `⌘⇧E` opens the page you're on in your usual browser.
-- Agents in the same tab can use it too, with terminal-browser's own commands. It shares your sign-ins with them.
+- Click the page to type in it. Opening the panel leaves the keyboard in your terminal.
+- Agents can use it with terminal-browser's own commands, but have to name it: `terminal-browser ls --all` lists it, and
+  `--browser <id>` picks it. It shares your sign-ins with them. A browser an agent opens itself is an ordinary pane.
 - Herdr takes `⌘W` and `⌘T` first, and `⌘W` closes the whole Herdr tab. In the browser, use `Ctrl+T` for a new tab, and give
   closing one a key with `terminal-browser config set shortcuts.tab.close "cmd+w,ctrl+w"`.
-- The page fades while you type in another pane, like any pane. Settings → Look → **Fade unfocused panes** turns that off.
 
 It only opens in spaces on this computer.
 

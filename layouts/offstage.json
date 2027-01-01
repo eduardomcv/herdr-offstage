@@ -25,17 +25,17 @@
     "local_links": {
       "kind": "choice",
       "label": "Local links",
-      "description": "Where localhost links in a terminal open. The browser pane needs terminal-browser.",
+      "description": "Where localhost links in a terminal open. The browser panel needs terminal-browser.",
       "default": "pane",
       "choices": [
-        { "value": "pane", "label": "Browser pane" },
+        { "value": "pane", "label": "Browser panel" },
         { "value": "system", "label": "System browser" }
       ]
     },
     "fade_panes": {
       "kind": "switch",
       "label": "Fade unfocused panes",
-      "description": "Turn this off to see a browser pane at full brightness while you type in another.",
+      "description": "Turn this off to keep every pane at full brightness.",
       "default": true,
       "set": { "off": { "main": { "content": { "pane": { "veil": 0 } } } } }
     }
@@ -130,7 +130,8 @@
                   "active": "changes",
                   "children": [
                     { "id": "files", "type": "block", "content": { "mod": "offstage-files" } },
-                    { "id": "changes", "type": "block", "content": { "mod": "offstage-changes" } }
+                    { "id": "changes", "type": "block", "content": { "mod": "offstage-changes" } },
+                    { "id": "browser", "type": "block", "content": { "mod": "offstage-browser" } }
                   ]
                 }
               ]
