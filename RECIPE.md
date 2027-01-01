@@ -11,6 +11,10 @@ With the sidebar and Changes open:
 
 ![Offstage open](open.png)
 
+With the browser open, if terminal-browser is installed:
+
+![Offstage with the browser panel](browser.png)
+
 ## What you see
 
 Left to right, three full-height columns. The first and last start hidden.

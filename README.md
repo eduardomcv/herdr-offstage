@@ -11,6 +11,10 @@ Works on macOS, Linux and Windows, including Herdr's WSL mode, and has been test
 
 ![Offstage with the sidebar and Changes open](open.png)
 
+With the browser open, which is [optional](#browser):
+
+![Offstage with an editor and a local web page in the browser panel](browser.png)
+
 On Linux, the window buttons sit at the top right and a thin line outlines the window:
 
 ![Offstage at rest on Linux](preview-linux.png)
