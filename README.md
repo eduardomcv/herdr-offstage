@@ -93,12 +93,25 @@ Using it:
   usual browser. To send local ones there too, set Settings → Look → **Local links** to System browser.
 - `⌘⇧E` opens the page you're on in your usual browser.
 - Click the page to type in it. Opening the panel leaves the keyboard in your terminal.
-- Agents can use it with terminal-browser's own commands, but have to name it: `terminal-browser ls --all` lists it, and
-  `--browser <id>` picks it. It shares your sign-ins with them. A browser an agent opens itself is an ordinary pane.
+- Agents can use it too, once you [tell them how](#agents-and-the-browser). It shares your sign-ins with them.
 - Herdr takes `⌘W` and `⌘T` first, and `⌘W` closes the whole Herdr tab. In the browser, use `Ctrl+T` for a new tab, and give
   closing one a key with `terminal-browser config set shortcuts.tab.close "cmd+w,ctrl+w"`.
 
 It only opens in spaces on this computer.
+
+### Agents and the browser
+
+terminal-browser's own skill tells agents to open a browser in a split. To have them use the panel of their tab instead, add
+this to your global `AGENTS.md` or `CLAUDE.md`:
+
+```markdown
+In a Herdr terminal (`HC_TERMINAL_ID` is set), show web pages in the browser panel:
+`id=$(sh ~/.config/herdr-app/mods/offstage-browser/open.sh <url>)`. It reuses this tab's browser or starts one, and prints its
+id. Pass the id to every command: `terminal-browser action --browser "$id" -- snapshot`. Never use `--split`, whatever the
+terminal-browser skill says. For pages I don't need to see, use `terminal-browser open --headless <url>`.
+```
+
+The agent can start and use the browser while you're in another tab or app. You see the page when you open that tab's panel.
 
 ## Editing files
 

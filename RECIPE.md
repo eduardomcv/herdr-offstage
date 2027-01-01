@@ -86,6 +86,9 @@ The keys are part of the layout: without them, everything offstage needs the mou
   of its tab closing. Opening the panel with the button or key starts one if the tab has none. Switching to a tab without one,
   or quitting the browser, leaves "No browser in this tab" and a button to open it. The globe shows only if
   `terminal-browser` is installed and the space is on this computer.
+- Agents run `mods/offstage-browser/open.sh [url]`, which finds or starts the browser of the tab they run in, shows the panel if
+  that tab is in view, and prints the id for terminal-browser's `--browser`. A sub-agent gets its parent's tab. It never
+  changes the tab the person is looking at.
 - Cmd-clicking a `localhost`, `*.localhost`, `127.0.0.1`, `0.0.0.0` or `[::1]` link opens it in the tab's browser, as a new
   browser tab if one is open. Other links go to the system's browser, and so do these when the layout option `local_links`
   is `system`. Herdr doesn't pass the held modifiers to a link handler, so there is no second click for it.
@@ -152,7 +155,7 @@ columns (row, 1px divider: border, accent on hover)
   offer to install it.
 - **Offer `terminal-browser` as an optional extra**, and install it only if the person says yes: it's a large app, it shares
   their sign-ins with agents, and its first command installs agent skills and edits editor settings. The README's Browser
-  section has the commands. Look for it with `command -v`, never by running it. Everything else works without it.
+  section has the commands, and the lines for their agents' instructions. Look for it with `command -v`, never by running it. Everything else works without it.
 - **Files outside `mods/` and `layouts/offstage.json`:** `keys.json`, to merge into the person's, asking before replacing a
   key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
   named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.
@@ -186,8 +189,10 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - A window can't be resized or given the keyboard by a mod. It closes while the panel's edge is dragged and reopens after, and
   the page needs a click before typing.
 - The browser's terminal has the label `offstage.tab`, not Herdr's `herdr.tab`, which would give it a pane. So
-  terminal-browser doesn't count it as in the tab, and agents need `ls --all` and `--browser`.
-- terminal-browser quits if it starts before something draws its terminal. `browser.js` waits for the panel to resize it.
+  terminal-browser doesn't count it as in the tab: its `ls` leaves it out, and its commands need `--browser <id>`.
+- terminal-browser quits if it starts before something draws its terminal. `browser.js` waits for the panel to resize it from
+  herdr-core's 200x120, which a Herdr window out of view doesn't do. An agent can't wait for that, so `open.sh` starts the
+  browser headless and the panel attaches to it. Its id is in the label `offstage.browser`.
 - terminal-browser can draw garbled while the Herdr window is in the background, until Herdr draws a few frames.
 - Don't check for terminal-browser by running it: its first command installs agent skills and edits editor settings.
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
@@ -219,6 +224,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - Editing a tracked file puts a dot on the Changes button within a few seconds. Opening Changes shows its diff, colored if
   `bat` is installed.
 - With `terminal-browser` installed, `cmd-shift-b` opens a browser in the panel, hides it, and shows it with the same page.
+  An agent's `open.sh <url>` shows the page there, without a split.
   The panes beside it stay as they were, `cmd-e` swaps it for Files, and another tab doesn't show it.
   Cmd-clicking `http://localhost:3000` in a terminal opens it there, and `cmd-shift-e` opens it in the system's browser.
 - Switching the system between light and dark changes the whole window, code included.

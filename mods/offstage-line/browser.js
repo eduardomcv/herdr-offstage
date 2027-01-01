@@ -3,15 +3,18 @@ import { findNode, showPanel, shownPanel, togglePanel } from "./panel.js";
 
 // The tab a browser belongs to. The panel shows the one of the active tab.
 const TAB_LABEL = "offstage.tab";
+// terminal-browser's id of a browser that an agent started with offstage-browser/open.sh.
+const ID_LABEL = "offstage.browser";
 
 const browsers = () => terminals().filter((t) => t.state === "live" && t.labels?.[TAB_LABEL]);
 const browserIn = (tab) => browsers().find((t) => t.labels[TAB_LABEL] === tab);
 const activeSpace = () => spaces().find((s) => s.active);
 const activeTab = () => activeSpace()?.tabs.find((x) => x.active)?.id;
 
-// terminal-browser quits if nothing answers that it can draw images, so wait until the panel shows, and resizes, the terminal.
-const START = `size=$(stty size); n=0
-while [ "$(stty size)" = "$size" ] && [ $n -lt 100 ]; do sleep 0.05; n=$((n+1)); done
+// terminal-browser quits if nothing answers that it can draw images, so wait until the panel has resized the terminal from
+// herdr-core's 200x120. That takes until Herdr's window is next in view.
+const START = `n=0
+while [ "$(stty size)" = "120 200" ] && [ $n -lt 6000 ]; do sleep 0.1; n=$((n+1)); done
 exec terminal-browser open "$@"`;
 
 // Not `terminal-browser --version`: any first command sets up skills and editors.
@@ -67,17 +70,23 @@ export function closeOrphans() {
   const all = spaces();
   if (!all.length) return;
   const tabs = new Set(all.flatMap((s) => s.tabs.map((x) => x.id)));
-  for (const t of browsers()) if (!tabs.has(t.labels[TAB_LABEL])) run("terminal.kill", { terminal: t.address });
+  for (const t of browsers()) {
+    if (tabs.has(t.labels[TAB_LABEL])) continue;
+    run("terminal.kill", { terminal: t.address });
+    // It was only attached, and would go on without a window.
+    if (t.labels[ID_LABEL]) exec("terminal-browser", ["close", t.labels[ID_LABEL]]).catch(() => null);
+  }
 }
 
 // terminal-browser names its browsers by its own ids. The tty is what both sides know.
-async function record({ pid }) {
+async function record({ pid, labels }) {
   const [tty, list] = await Promise.all([
     exec("ps", ["-o", "tty=", "-p", String(pid)]),
     exec("terminal-browser", ["ls", "--all", "--json"]),
   ]);
   if (tty.code !== 0 || list.code !== 0) return null;
-  return JSON.parse(list.stdout).browsers.find((b) => b.tty === `/dev/${tty.stdout.trim()}`) ?? null;
+  const { browsers: all } = JSON.parse(list.stdout);
+  return all.find((b) => labels[ID_LABEL] ? b.key === labels[ID_LABEL] : b.tty === `/dev/${tty.stdout.trim()}`) ?? null;
 }
 
 export async function openInBrowser(url, { tab }) {
