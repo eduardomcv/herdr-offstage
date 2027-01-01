@@ -78,10 +78,10 @@ The keys are part of the layout: without them, everything offstage needs the mou
   worktrees, color, close).
 - **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
 - **Panel buttons:** the lit one closes the panel; the other switches view.
-- **Browser:** the globe button, lit while the tab has a browser pane, runs terminal-browser in a split to the right.
-  Hiding takes the pane away and leaves the browser running; showing brings back the same pages. Each tab has its own,
-  and a hidden one is ended within 5s of its tab closing. A browser that is the tab's only pane isn't hidden. The button
-  shows only if `terminal-browser` is installed and the space is on this computer.
+- **Browser** (optional, needs terminal-browser): the globe button, lit while the tab has a browser pane, runs
+  terminal-browser in a split to the right. Hiding takes the pane away and leaves the browser running; showing brings back
+  the same pages. Each tab has its own, and a hidden one is ended within 5s of its tab closing. A browser that is the tab's
+  only pane isn't hidden. The button shows only if `terminal-browser` is installed and the space is on this computer.
 - Cmd-clicking a `localhost`, `*.localhost`, `127.0.0.1`, `0.0.0.0` or `[::1]` link opens it in the tab's browser, as a new
   browser tab if one is open. Other links go to the system's browser, and so do these when the layout option `local_links`
   is `system`. Herdr doesn't pass the held modifiers to a link handler, so there is no second click for it.
@@ -146,6 +146,9 @@ columns (row, 1px divider: border, accent on hover)
   syntax colors; the program in `$VISUAL` or `$EDITOR` for Edit, if set; `terminal-browser` and `ps` for
   the browser, and `open` or `xdg-open` for its page. Nothing installs them. When adding the layout, check for `bat` and
   offer to install it.
+- **Offer `terminal-browser` as an optional extra**, and install it only if the person says yes: it's a large app, it shares
+  their sign-ins with agents, and its first command installs agent skills and edits editor settings. The README's Browser
+  section has the commands. Look for it with `command -v`, never by running it. Everything else works without it.
 - **Files outside `mods/` and `layouts/offstage.json`:** `keys.json`, to merge into the person's, asking before replacing a
   key they changed. `themes/catppuccin-mocha.json` and `themes/catppuccin-latte.json`,
   named by the layout's `theme`, and `layouts/offstage.svg`, its picture in Settings. Copy these too.

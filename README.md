@@ -37,7 +37,9 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
    The keys apply only while Offstage is shown, so they don't change your other layouts.
 3. Install [`bat`](https://github.com/sharkdp/bat), which colors files and diffs (`brew install bat`). In WSL mode, install it
    inside the distro.
-4. Switch to it: `herdr-app do layout.switch --name offstage`
+4. Optional: install [terminal-browser](https://terminal-browser.com) for a web browser beside your terminals. See
+   [Browser](#browser).
+5. Switch to it: `herdr-app do layout.switch --name offstage`
 
 ## Keys
 
@@ -68,8 +70,24 @@ Bind the other two commands in `keys.json` to keys you have free.
 
 ## Browser
 
-With [terminal-browser](https://terminal-browser.com) installed, a globe button appears in the strip. It opens a browser in a pane
-to the right, and hides it again with its pages still open. Each tab has its own; closing the tab closes it.
+Optional. With [terminal-browser](https://terminal-browser.com) installed, a globe button appears in the strip. It opens a
+browser in a pane to the right, and hides it again with its pages still open. Each tab has its own; closing the tab closes
+it. Without terminal-browser there's no button, and links open in your usual browser.
+
+To install it, use Homebrew on macOS or Linux, or its own installer, then restart Herdr:
+
+```sh
+brew install --cask terminal-browser
+# or
+curl -fsSL https://terminal-browser.sh/install | bash
+```
+
+- On Linux, run `terminal-browser setup` after installing with Homebrew, and again after each Homebrew update. Ubuntu may
+  block the browser without it, and it can ask for your password.
+- On Windows it needs Herdr's WSL mode: install it inside the distro, as on Linux.
+- Its first command adds its skill to your coding agents and can change your editor's settings.
+
+Using it:
 
 - Cmd-click (`Ctrl`-click on Linux and Windows) a `localhost` link in a terminal to open it there. Other links still go to your
   usual browser. To send local ones there too, set Settings → Look → **Local links** to System browser.
