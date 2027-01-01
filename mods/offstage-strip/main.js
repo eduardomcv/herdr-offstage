@@ -270,9 +270,10 @@ export default class OffstageStrip extends View {
       .child(globalThis.window.paint_path(rect, paint).absolute().top(0).left(0).size_full());
   }
 
-  // Shared by all views of the panel. The details come from offstage-changes and offstage-files, which draw the rest.
+  // Shared by all views of the panel. offstage-changes and offstage-files send their details and draw the rest.
   panelHeader(t, view) {
     const { files = 0, add = 0, del = 0 } = shared("changes.summary") ?? {};
+    const detail = { files: shared("files.root"), browser: spaces().find((s) => s.active)?.name }[view];
     return h_flex().relative().size_full().min_w(0).pl(14).pr(10).gap(8).items_center().text_size(12.5).text_color(t.foreground)
       .child(div().flex_none().font_medium().child(TITLES[view] ?? ""))
       .child(div().flex_1())
@@ -280,7 +281,7 @@ export default class OffstageStrip extends View {
         .child(div().flex_none().text_size(11).text_color(t.dim).child(`${files} file${files === 1 ? "" : "s"}`))
         .child(div().flex_none().text_size(11).text_color(t.ansi2).child(`+${add}`))
         .child(div().flex_none().text_size(11).text_color(t.ansi1).child(`−${del}`)))
-      .when(view === "files", (el) => el.child(div().min_w(0).truncate().text_size(11).text_color(t.dim).child(shared("files.root") ?? "")))
+      .when(Boolean(detail), (el) => el.child(div().min_w(0).truncate().text_size(11).text_color(t.dim).child(detail)))
       .child(this.panelToggles(t, view))
       .when(Boolean(window()?.buttons), (el) => el.child(this.windowButtons(t)))
       .child(bottomLine(t));
