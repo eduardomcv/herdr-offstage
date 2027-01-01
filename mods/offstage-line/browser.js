@@ -1,15 +1,14 @@
 import { closeOverlay, exec, hc, home, layout, notify, openOverlay, run, settings, shared, spaces, terminals, window } from "herdr";
 import { findNode, showPanel, shownPanel, togglePanel } from "./panel.js";
 
-// The tab a browser belongs to. The panel shows the one of the active tab.
-const TAB_LABEL = "offstage.tab";
+// The space a browser belongs to. The panel shows the one of the active space.
+const SPACE_LABEL = "offstage.space";
 // terminal-browser's id of a browser that an agent started with offstage-browser/open.sh.
 const ID_LABEL = "offstage.browser";
 
-const browsers = () => terminals().filter((t) => t.state === "live" && t.labels?.[TAB_LABEL]);
-const browserIn = (tab) => browsers().find((t) => t.labels[TAB_LABEL] === tab);
+const browsers = () => terminals().filter((t) => t.state === "live" && t.labels?.[SPACE_LABEL]);
+const browserIn = (space) => browsers().find((t) => t.labels[SPACE_LABEL] === space?.id);
 const activeSpace = () => spaces().find((s) => s.active);
-const activeTab = () => activeSpace()?.tabs.find((x) => x.active)?.id;
 
 // terminal-browser quits if nothing answers that it can draw images, so wait until the panel has resized the terminal from
 // herdr-core's 200x120. That takes until Herdr's window is next in view.
@@ -21,18 +20,18 @@ exec terminal-browser open "$@"`;
 export const installed = () =>
   exec("sh", ["-c", "command -v terminal-browser"]).then((r) => r.code === 0, () => false);
 
-async function start(tab, ...url) {
-  const r = await hc(["run", "--bg", "--rm", "--no-parent", "--cwd", home(), "--label", `${TAB_LABEL}=${tab}`, "--", "sh", "-c", START, "sh", ...url]);
+async function start(space, ...url) {
+  const r = await hc(["run", "--bg", "--rm", "--no-parent", "--cwd", home(), "--label", `${SPACE_LABEL}=${space.id}`, "--", "sh", "-c", START, "sh", ...url]);
   if (r.code !== 0) throw new Error(r.stderr.trim() || "the browser didn't start");
 }
 
 export async function openBrowser() {
-  const space = activeSpace(), tab = activeTab();
-  if (!tab) return;
+  const space = activeSpace();
+  if (!space) return;
   if (space.machine) return notify({ title: "No browser here", body: "It only opens in spaces on this computer.", timeout: 4000 });
-  if (!browserIn(tab)) {
+  if (!browserIn(space)) {
     if (!(await installed())) return notify({ title: "terminal-browser isn't installed", body: "Get it from terminal-browser.com, then try again.", timeout: 5000 });
-    await start(tab);
+    await start(space);
   }
   showPanel("browser");
 }
@@ -41,7 +40,7 @@ export const toggleBrowser = async () => shownPanel(layout()) === "browser" ? to
 
 // Where the browser's window goes: over offstage-browser, which ends at the window's right and bottom edge blocks.
 export function browserWindow(root) {
-  const size = shared("browser.size"), terminal = shownPanel(root) === "browser" ? browserIn(activeTab())?.address : null;
+  const size = shared("browser.size"), terminal = shownPanel(root) === "browser" ? browserIn(activeSpace())?.address : null;
   if (!size || !terminal) return null;
   const zoom = settings().zoom ?? 1, view = globalThis.window.viewport_size();
   const edge = (id) => (findNode(root, id)?.size?.px ?? 0) * zoom;
@@ -53,14 +52,15 @@ export function browserWindow(root) {
 
 // Only a layout block or a window can show a terminal, and Herdr deletes a block from the layout's file when its
 // terminal ends. So the browser is in a window without a frame.
-let shown = null, overlay = null;
+// Kept on globalThis, because an edit to the mod reloads this module and leaves the window open.
+const placed = globalThis.offstageBrowser ??= { key: "null", overlay: null };
 export function placeBrowser(target) {
   const key = JSON.stringify(target);
-  if (key === shown) return;
-  shown = key;
-  if (overlay) closeOverlay(overlay);
+  if (key === placed.key) return;
+  placed.key = key;
+  if (placed.overlay) closeOverlay(placed.overlay);
   const { terminal, ...place } = target ?? {};
-  overlay = target && openOverlay({
+  placed.overlay = target && openOverlay({
     kind: "window", frame: "none", ...place,
     layout: { type: "block", background: "background", content: { terminal } },
   });
@@ -69,9 +69,9 @@ export function placeBrowser(target) {
 export function closeOrphans() {
   const all = spaces();
   if (!all.length) return;
-  const tabs = new Set(all.flatMap((s) => s.tabs.map((x) => x.id)));
+  const ids = new Set(all.map((s) => s.id));
   for (const t of browsers()) {
-    if (tabs.has(t.labels[TAB_LABEL])) continue;
+    if (ids.has(t.labels[SPACE_LABEL])) continue;
     run("terminal.kill", { terminal: t.address });
     // It was only attached, and would go on without a window.
     if (t.labels[ID_LABEL]) exec("terminal-browser", ["close", t.labels[ID_LABEL]]).catch(() => null);
@@ -90,8 +90,8 @@ async function record({ pid, labels }) {
 }
 
 export async function openInBrowser(url, { tab }) {
-  const browser = browserIn(tab);
-  if (!browser) await start(tab, url);
+  const space = spaces().find((s) => s.tabs.some((x) => x.id === tab)), browser = browserIn(space);
+  if (!browser) await start(space, url);
   showPanel("browser");
   if (!browser) return;
   const id = (await record(browser))?.key;
@@ -103,9 +103,9 @@ export async function openInBrowser(url, { tab }) {
 const isPage = (url) => /^https?:\/\//i.test(url) || /^file:\/\/[^?#]*\.html?([?#]|$)/i.test(url);
 
 export async function openOutside() {
-  const browser = browserIn(activeTab());
+  const browser = browserIn(activeSpace());
   const url = browser && (await record(browser))?.tabs.find((x) => x.active)?.url;
-  if (!url || !isPage(url)) return notify({ title: "No page to open", body: "Show a page in this tab's browser first.", timeout: 4000 });
+  if (!url || !isPage(url)) return notify({ title: "No page to open", body: "Show a page in this space's browser first.", timeout: 4000 });
   const opened = window()?.platform === "macos"
     ? await exec("open", [url])
     // xdg-open can last as long as the browser it starts, and exec would end it after 30s.

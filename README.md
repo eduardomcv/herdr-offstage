@@ -71,8 +71,8 @@ Bind the other two commands in `keys.json` to keys you have free.
 ## Browser
 
 Optional. With [terminal-browser](https://terminal-browser.com) installed, a globe button appears in the strip. It opens a
-browser in the side panel, like Files and Changes, and hides it again with its pages still open. Each tab has its own;
-closing the tab closes it. Without terminal-browser there's no button, and links open in your usual browser.
+browser in the side panel, like Files and Changes, and hides it again with its pages still open. Each space has its own,
+shared by its tabs; closing the space closes it. Without terminal-browser there's no button, and links open in your usual browser.
 
 To install it, use Homebrew on macOS or Linux, or its own installer, then restart Herdr:
 
@@ -101,17 +101,20 @@ It only opens in spaces on this computer.
 
 ### Agents and the browser
 
-terminal-browser's own skill tells agents to open a browser in a split. To have them use the panel of their tab instead, add
+terminal-browser's own skill tells agents to open a browser in a split. To have them use the panel of their space instead, add
 this to your global `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
 In a Herdr terminal (`HC_TERMINAL_ID` is set), show web pages in the browser panel:
-`id=$(sh ~/.config/herdr-app/mods/offstage-browser/open.sh <url>)`. It reuses this tab's browser or starts one, and prints its
-id. Pass the id to every command: `terminal-browser action --browser "$id" -- snapshot`. Never use `--split`, whatever the
-terminal-browser skill says. For pages I don't need to see, use `terminal-browser open --headless <url>`.
+`sh ~/.config/herdr-app/mods/offstage-browser/open.sh <url>`. It opens a page of your own in this space's browser and prints
+its options, such as `--browser 90107-1 --tab 2`. Other agents use the same browser, so pass those options to every command,
+and run it with the script beside it instead of `terminal-browser action`:
+`sh ~/.config/herdr-app/mods/offstage-browser/action.sh --browser 90107-1 --tab 2 -- snapshot`. If it says "Unknown ref",
+another agent took a snapshot: take yours again. Never use `--split`, whatever the terminal-browser skill says. For pages I
+don't need to see, use `terminal-browser open --headless <url>`.
 ```
 
-The agent can start and use the browser while you're in another tab or app. You see the page when you open that tab's panel.
+The agent can start and use the browser while you're in another space or app. You see the page when you open the panel in that space.
 
 ## Editing files
 

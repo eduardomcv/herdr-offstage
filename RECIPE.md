@@ -81,15 +81,15 @@ The keys are part of the layout: without them, everything offstage needs the mou
   worktrees, color, close).
 - **Agents:** click focuses. Hover shows a pin. The clock button sorts by priority or by space.
 - **Panel buttons:** the lit one closes the panel; the other switches view.
-- **Browser** (optional, needs terminal-browser): the globe button is a panel button like the other two. Each tab has its own
-  browser, which keeps running while the panel is closed, shows another view or another tab is shown, and is ended within 5s
-  of its tab closing. Opening the panel with the button or key starts one if the tab has none. Switching to a tab without one,
-  or quitting the browser, leaves "No browser in this tab" and a button to open it. The globe shows only if
+- **Browser** (optional, needs terminal-browser): the globe button is a panel button like the other two. Each space has its own
+  browser, shared by its tabs. It keeps running while the panel is closed or shows something else, and is ended within 5s of
+  its space closing. Opening the panel with the button or key starts one if the space has none. Switching to a space without
+  one, or quitting the browser, leaves "No browser in this space" and a button to open it. The globe shows only if
   `terminal-browser` is installed and the space is on this computer.
-- Agents run `mods/offstage-browser/open.sh [url]`, which finds or starts the browser of the tab they run in, shows the panel if
-  that tab is in view, and prints the id for terminal-browser's `--browser`. A sub-agent gets its parent's tab. It never
-  changes the tab the person is looking at.
-- Cmd-clicking a `localhost`, `*.localhost`, `127.0.0.1`, `0.0.0.0` or `[::1]` link opens it in the tab's browser, as a new
+- Agents run `mods/offstage-browser/open.sh [url]`, which opens a page in the browser of the space they run in, starting it if
+  needed, shows the panel if that space is in view, and prints `--browser <id> --tab <id>`. A sub-agent gets its parent's space.
+  It never changes the space or tab the person is looking at. They drive their page with `action.sh` and those options.
+- Cmd-clicking a `localhost`, `*.localhost`, `127.0.0.1`, `0.0.0.0` or `[::1]` link opens it in the space's browser, as a new
   browser tab if one is open. Other links go to the system's browser, and so do these when the layout option `local_links`
   is `system`. Herdr doesn't pass the held modifiers to a link handler, so there is no second click for it.
 - Opening the browser's page in the system's browser takes only web addresses and HTML files, because the page sets the address
@@ -188,11 +188,14 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
   layout's file. The place is worked out from the window's right and bottom edges, so the panel has to stay there.
 - A window can't be resized or given the keyboard by a mod. It closes while the panel's edge is dragged, leaving
   "Resizing the browser…" in its place, and reopens after. The page needs a click before typing.
-- The browser's terminal has the label `offstage.tab`, not Herdr's `herdr.tab`, which would give it a pane. So
+- The browser's terminal has the label `offstage.space`, not Herdr's `herdr.space`, which would give it a pane. So
   terminal-browser doesn't count it as in the tab: its `ls` leaves it out, and its commands need `--browser <id>`.
 - terminal-browser quits if it starts before something draws its terminal. `browser.js` waits for the panel to resize it from
   herdr-core's 200x120, which a Herdr window out of view doesn't do. An agent can't wait for that, so `open.sh` starts the
   browser headless and the panel attaches to it. Its id is in the label `offstage.browser`.
+- `terminal-browser action` switches to the page and then runs the command, in two steps, and all agents share that one
+  current page. Without a lock, a quarter of the commands of two agents at once went to the other's page, so `action.sh` lets
+  one through at a time. A snapshot still makes the refs of other pages unknown.
 - terminal-browser can draw garbled while the Herdr window is in the background, until Herdr draws a few frames.
 - Don't check for terminal-browser by running it: its first command installs agent skills and edits editor settings.
 - Limits: 500 entries per folder and 5,000 in the tree, 1,000 changed files, 1,500 diff lines, 400,000 characters per file.
@@ -225,6 +228,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
   `bat` is installed.
 - With `terminal-browser` installed, `cmd-shift-b` opens a browser in the panel, hides it, and shows it with the same page.
   An agent's `open.sh <url>` shows the page there, without a split.
-  The panes beside it stay as they were, `cmd-e` swaps it for Files, and another tab doesn't show it.
+  The panes beside it stay as they were, `cmd-e` swaps it for Files, another tab shows the same page, and another
+  space doesn't.
   Cmd-clicking `http://localhost:3000` in a terminal opens it there, and `cmd-shift-e` opens it in the system's browser.
 - Switching the system between light and dark changes the whole window, code included.
