@@ -21,7 +21,7 @@ Left to right, three full-height columns. The first and last start hidden.
   their repo, branch and ahead/behind only when the name doesn't already say so. Worktree spaces nest under their repo's.
 - **Space**: the strip, then the shown tab's terminals. Terminal padding is 14px at the sides and 4px above and below.
 - **Panel**, 760px (280 to 1400). A 30px header with the view's name, its details and the two view buttons, then
-  Files or Changes under a 1px line. From 560px wide the list sits beside the content, 260px wide and draggable;
+  Files or Changes. A 1px line runs along the header's bottom edge. From 560px wide the list sits beside the content, 260px wide and draggable;
   narrower, it stacks above.
 
 Every line you can drag is 1px in the `border` color and turns accent under the pointer: the edges of the sidebar and the
@@ -29,6 +29,9 @@ panel, the one between Spaces and Agents, and the one between the panel's list a
 
 In the strip:
 
+- A 1px line in the `border` color runs along its bottom edge while the shown tab is split or the panel is open, level with
+  the panel header's, so the lines between panes end on it. A lone or zoomed pane with the panel closed has none. It is
+  drawn inside the strip, so the terminal doesn't resize.
 - Tabs are 24px high with 6px corners, 13px text, labels up to 200px. Each has a 16px slot for its program's icon or its
   agent's status, and a slot at the end for the pane count, which becomes the close button on hover.
 - A lone tab isn't drawn, unless one of its panes is zoomed. Tabs that don't fit fade at the edge, with a count
@@ -128,7 +131,7 @@ columns (row, 1px divider: border, accent on hover)
 |---|---|---|
 | `offstage-line` | strip, sidebar top and panel header; takes the commands `files`, `changes`, `browser` and `external`; `browser.js` runs the browser panes, `link.js` opens local links | original |
 | `offstage-edge` | one side of the window's outline on Linux; empty on macOS and Windows | original |
-| `offstage-badge` | draws nothing, keeps the Dock badge current | original |
+| `offstage-badge` | keeps the Dock badge current; draws only the last pixel of the strip's line | original |
 | `offstage-sidebar` | spaces, agents, footer; its menus with `{menu: "space", space}` or `{menu: "machines"}` | `sheet-side` |
 | `offstage-files` | tree and preview; `link.js` opens terminal links | `files` |
 | `offstage-changes` | changed files, diff, commit | `changes` |
@@ -139,7 +142,7 @@ columns (row, 1px divider: border, accent on hover)
 - **Shipped mods it opens or takes icons from:** `menu`, `picker`, `agents` (its sort menu), `machine-add`,
   `workspace-chrome`, `pane`, `files`, `tabs` (the window buttons' icons).
 - **Shared state:** `changes.summary` and `files.root` feed the panel's header, `changes.dirty` the dot. `browser.installed`
-  shows the browser button. `strip.height` is where notifications start. `files.open` (`{on, file, line?}`) and
+  shows the browser button. `strip.height` is where notifications start, `strip.line` whether the strip has its line. `files.open` (`{on, file, line?}`) and
   `changes.open` (`{on, file}`) ask a view for an absolute path; the view clears them. If another mod sets `prefix.open` to
   true, tabs show their numbers.
 - **Programs:** `git`, `sh` (PowerShell lists folders on Windows without WSL mode), `hc` and `open` (macOS); `bat` for
@@ -167,6 +170,7 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - macOS doesn't zoom its window buttons. Below 113% zoom `offstage-line` makes the strip, the sidebar's top row and the
   panel's header taller than 30px (34px at 100%), so the buttons stay centered. In fullscreen they stay 30px.
 - `h_resizable` measures in window px, not zoomed ones: `offstage-files` and `offstage-changes` convert the list's width.
+- Herdr tells mods how many panes a tab has, not how they're arranged, so splits above each other get the strip's line too.
 - Hidden mods don't start until first shown, so `offstage-line` runs its own `git status` for the dot rather than asking
   `offstage-changes`.
 - Herdr puts each notification at the bottom right. Each copy of `offstage-toast` hands its content to one window at the
@@ -200,7 +204,9 @@ for changes, `ctrl-alt-b` for the browser and `ctrl-alt-e` for its page, and ask
 - `herdr-app check` passes for all nine mods, and `herdr-app status` lists no errors with the layout shown.
 - With one space and one tab, only the terminal, the sidebar button and the two panel buttons show.
 - `cmd-b`, `cmd-e` and `cmd-g` each open their part and close it again.
-- Splitting draws a 1px line, and the unfocused pane fades.
+- Splitting draws a 1px line that meets another under the strip, and the unfocused pane fades. Zooming a pane or closing the
+  split removes the strip's line, and nothing in the strip moves.
+- With the panel open, the line runs unbroken from the strip into the panel's header.
 - A second tab makes both appear in the strip without resizing the terminal.
 - Opening the sidebar or the panel leaves their buttons where they were.
 - With the sidebar hidden, a blocked agent in another tab puts a dot on its button and a notification at the top right.

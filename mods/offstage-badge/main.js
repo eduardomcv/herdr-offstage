@@ -1,7 +1,7 @@
 import { View, div } from "gpui-kit";
-import { agents, checking, setBadge } from "herdr";
+import { agents, checking, setBadge, shared, theme } from "herdr";
 
-// Draws nothing: it lives in an empty strip of the layout only to keep the Dock badge current.
+// Keeps the Dock badge current from a 1px block at the strip's end, where it only continues the strip's line.
 export default class Badge extends View {
   init() {
     this.text = undefined;
@@ -14,7 +14,8 @@ export default class Badge extends View {
       this.text = text;
       setBadge(text);
     }
-    return div().size_full();
+    return div().relative().size_full()
+      .when(shared("strip.line") === true, (el) => el.child(div().absolute().left(0).right(0).bottom(0).h(1).bg(theme().border)));
   }
 
   async close() {

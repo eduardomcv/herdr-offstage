@@ -71,6 +71,9 @@ function fitStrips(root) {
   }
 }
 
+// Drawn over the strip's last pixel, so nothing moves when it appears.
+const bottomLine = (t) => div().absolute().left(0).right(0).bottom(0).h(1).bg(t.border);
+
 const stop = (_e, cx) => cx.stop_propagation();
 
 export default class OffstageLine extends View {
@@ -265,7 +268,7 @@ export default class OffstageLine extends View {
   // Shared by both views of the panel. The details come from offstage-changes and offstage-files, which draw the rest.
   panelHeader(t, view) {
     const { files = 0, add = 0, del = 0 } = shared("changes.summary") ?? {};
-    return h_flex().size_full().min_w(0).pl(14).pr(10).gap(8).items_center().text_size(12.5).text_color(t.foreground)
+    return h_flex().relative().size_full().min_w(0).pl(14).pr(10).gap(8).items_center().text_size(12.5).text_color(t.foreground)
       .child(div().flex_none().font_medium().child(view === "files" ? "Files" : "Changes"))
       .child(div().flex_1())
       .when(view === "changes", (el) => el
@@ -274,7 +277,8 @@ export default class OffstageLine extends View {
         .child(div().flex_none().text_size(11).text_color(t.ansi1).child(`−${del}`)))
       .when(view === "files", (el) => el.child(div().min_w(0).truncate().text_size(11).text_color(t.dim).child(shared("files.root") ?? "")))
       .child(this.panelToggles(t, view))
-      .when(Boolean(window()?.buttons), (el) => el.child(this.windowButtons(t)));
+      .when(Boolean(window()?.buttons), (el) => el.child(this.windowButtons(t)))
+      .child(bottomLine(t));
   }
 
   // The same buttons in the same place whether the panel is open or not.
@@ -322,6 +326,9 @@ export default class OffstageLine extends View {
     const sidebar = findNode(root, "sidebar");
     const sidebarOpen = Boolean(sidebar) && !sidebar.hidden;
     const panel = shownPanel(root);
+    const line = Boolean(panel) || (tabs[active]?.panes > 1 && !tabs[active].zoomed);
+    // For offstage-badge, which covers the strip's last pixel column.
+    if (!checking() && shared("strip.line") !== line) setShared("strip.line", line);
 
     this.order = shown.map((x) => x.id);
     const ids = new Set(this.order);
@@ -339,7 +346,7 @@ export default class OffstageLine extends View {
     const numbers = shared("prefix.open") === true;
 
     // 9, not 10: the 1px badge block sits after the strip, and the buttons must line up with those in panelHeader.
-    return h_flex().id("offstage-line").size_full().min_w(0).pr(9).gap(8).items_center().text_size(13).text_color(t.muted)
+    return h_flex().id("offstage-line").relative().size_full().min_w(0).pr(9).gap(8).items_center().text_size(13).text_color(t.muted)
       .on_window_mouse_move((e, cx) => {
         if (e.pressed_button !== "left") this.cancelDrag(cx);
       })
@@ -374,6 +381,7 @@ export default class OffstageLine extends View {
       .child(div().flex_1())
       // While open, the panel's own header has the buttons.
       .when(!panel, (el) => el.child(this.panelToggles(t, null)))
-      .when(!panel && Boolean(window()?.buttons), (el) => el.child(this.windowButtons(t)));
+      .when(!panel && Boolean(window()?.buttons), (el) => el.child(this.windowButtons(t)))
+      .when(line, (el) => el.child(bottomLine(t)));
   }
 }

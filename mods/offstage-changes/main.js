@@ -469,7 +469,7 @@ export default class Changes extends View {
     return v_flex().id("changes").on_size_change(({ width }, cx) => {
       const before = this.width; this.width = width / settings().zoom;
       if (!before || (before >= SPLIT_MIN) !== (this.width >= SPLIT_MIN)) cx.notify();
-    }).size_full().min_h(0).overflow_hidden().border_t(1).border_color(t.border).text_color(t.foreground).text_size(13)
+    }).size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
       .track_focus(this.handle)
       .on_key_down((e, cx) => {
         if (e.key === "escape" && this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); }
