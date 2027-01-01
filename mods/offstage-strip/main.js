@@ -272,8 +272,8 @@ export default class OffstageStrip extends View {
 
   // Shared by all views of the panel. offstage-changes and offstage-files send their details and draw the rest.
   panelHeader(t, view) {
-    const { files = 0, add = 0, del = 0 } = shared("changes.summary") ?? {};
-    const detail = { files: shared("files.root"), browser: spaces().find((s) => s.active)?.name }[view];
+    const { root, files = 0, add = 0, del = 0 } = shared("changes.summary") ?? {};
+    const detail = { files: shared("files.root"), changes: root, browser: spaces().find((s) => s.active)?.name }[view];
     return h_flex().relative().size_full().min_w(0).pl(14).pr(10).gap(8).items_center().text_size(12.5).text_color(t.foreground)
       .child(div().flex_none().font_medium().child(TITLES[view] ?? ""))
       .child(div().flex_1())
