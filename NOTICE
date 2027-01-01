@@ -10,7 +10,7 @@ Includes modified copies of mods shipped with Herdr 0.1.21
   offstage-toast     from toast
   offstage-worktree  from worktree
 
-mods/offstage-changes/changes.svg, mods/offstage-line/globe.svg and mods/offstage-sidebar/kebab.svg are Lucide icons (https://lucide.dev, ISC).
+mods/offstage-changes/changes.svg, mods/offstage-strip/globe.svg and mods/offstage-sidebar/kebab.svg are Lucide icons (https://lucide.dev, ISC).
 See LICENSE-Lucide.txt.
 
 The themes use the Catppuccin palette (https://catppuccin.com, MIT).

@@ -1,6 +1,6 @@
 #!/bin/sh
-# For agents: terminal-browser action, one command at a time per browser. It switches to the page and then runs the command,
-# so those of two agents at once would end up on each other's pages.
+# For agents: terminal-browser action, one command at a time per browser. It switches to the webpage and then runs the command,
+# so those of two agents at once would end up on each other's webpages.
 # Usage: sh action.sh --browser <id> --tab <id> -- <command>
 
 [ "$1" = --browser ] && [ "$3" = --tab ] && [ -n "$4" ] || {

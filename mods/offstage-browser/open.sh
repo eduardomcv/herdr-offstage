@@ -1,6 +1,6 @@
 #!/bin/sh
-# For agents: opens the url as a new page in the browser of this space's panel, and prints the options that point
-# terminal-browser at that page: --browser <id> --tab <id>. Without a url it prints those of the page in front.
+# For agents: opens the url as a new webpage in the browser of this space's panel, and prints the options that point
+# terminal-browser at that webpage: --browser <id> --tab <id>. Without a url it prints those of the webpage in front.
 # Starts the browser if there is none, and shows the panel if the person is in this space.
 # Usage: sh open.sh [url or html file]
 
@@ -32,7 +32,7 @@ if [ -n "$address" ]; then
   [ -n "$id" ] || fail "The browser in this space's panel is still starting. Try again in a few seconds."
   if [ -n "$1" ]; then
     page=$(terminal-browser new-tab --browser "$id" "$1" | sed -n 's/^opened tab \([0-9]*\) .*/\1/p')
-    [ -n "$page" ] || fail "terminal-browser didn't open the page."
+    [ -n "$page" ] || fail "terminal-browser didn't open the webpage."
   fi
 else
   # A browser can't start in a terminal nobody sees, so start it headless and let the panel attach to it once it is drawn:
@@ -44,7 +44,7 @@ else
     exec terminal-browser attach "$1"' sh "$id" >/dev/null || fail "Herdr couldn't add the browser to the panel."
 fi
 
-# The page in front. A browser that has just started takes a moment to list it.
+# The webpage in front. A browser that has just started takes a moment to list it.
 tries=0
 while [ -z "$page" ] && [ $tries -lt 25 ]; do
   [ $tries -eq 0 ] || sleep 0.2
@@ -58,6 +58,6 @@ if herdr-app status 2>/dev/null | grep -q "^  \"space\": \"$space\""; then
   herdr-app do layout.select --stack panel-body --child browser >/dev/null && herdr-app do layout.show --id panel >/dev/null ||
     echo "The panel didn't open. Is the Offstage layout in use?" >&2
 else
-  echo "The person is in another space. They see the page once they open the browser panel in this one." >&2
+  echo "The person is in another space. They see the webpage once they open the browser view in this one." >&2
 fi
 echo "--browser $id${page:+ --tab $page}"

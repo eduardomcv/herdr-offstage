@@ -1,12 +1,12 @@
 # Offstage
 
 A terminal-first layout for the [Herdr](https://herdr.dev) desktop app. The terminal fills the window; the sidebar, Files,
-Changes and tabs stay offstage until you need them.
+Changes and tabs stay hidden until you need them.
 
 Works on macOS, Linux and Windows, including Herdr's WSL mode, and has been tested on [all of them](#requirements), except
-for the optional browser panel, which has only been tested on macOS.
+for the optional browser view, which has only been tested on macOS.
 
-![Offstage at rest: an editor and a shell under one thin strip](preview.png)
+![Offstage in focus mode: an editor and a shell under one thin strip](preview.png)
 
 `⌘B` brings in spaces and agents, `⌘E` files, `⌘G` changes. The same key puts them away.
 
@@ -14,11 +14,11 @@ for the optional browser panel, which has only been tested on macOS.
 
 With the browser open, which is [optional](#browser):
 
-![Offstage with an editor and a local web page in the browser panel](browser.png)
+![Offstage with an editor and a local webpage in the browser view](browser.png)
 
 On Linux, the window buttons sit at the top right and a thin line outlines the window:
 
-![Offstage at rest on Linux](preview-linux.png)
+![Offstage in focus mode on Linux](preview-linux.png)
 
 On Windows, the buttons sit there too, and Windows draws the outline and rounds the corners:
 
@@ -43,7 +43,7 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
    The keys apply only while Offstage is shown, so they don't change your other layouts.
 3. Install [`bat`](https://github.com/sharkdp/bat), which colors files and diffs (`brew install bat`). In WSL mode, install it
    inside the distro.
-4. Optional: install [terminal-browser](https://terminal-browser.com) for a web browser in the side panel. See
+4. Optional: install [terminal-browser](https://terminal-browser.com) for a web browser in the panel. See
    [Browser](#browser).
 5. Switch to it: `herdr-app do layout.switch --name offstage`
 
@@ -55,7 +55,7 @@ Ask your agent to add `herdr.dev/layouts/eduardomcv/herdr-offstage`, including i
 | `⌘E` | `Ctrl+Shift+E` | files |
 | `⌘G` | `Ctrl+Shift+G` | changes |
 | `⌘⇧B` | `Ctrl+Shift+D` | the browser, in the panel (see [Browser](#browser)) |
-| `⌘⇧E` | `Ctrl+Shift+Y` | the browser's page, in your usual browser |
+| `⌘⇧E` | `Ctrl+Shift+Y` | the browser's webpage, in your system browser |
 | `⌘⌥B` | not set | the panel, on its last view |
 | `⌘⇧N` | not set | the new worktree dialog |
 
@@ -69,8 +69,9 @@ On Linux and Windows:
 ## Browser
 
 Optional. With [terminal-browser](https://terminal-browser.com) installed, a globe button appears in the strip. It opens a
-browser in the side panel, like Files and Changes, and hides it again with its pages still open. Each space has its own,
-shared by its tabs; closing the space closes it. Without terminal-browser there's no button, and links open in your usual browser.
+browser in the panel, like Files and Changes, and hides it again with its webpages still open. Each space has its own,
+shared by its tabs; closing the space closes it. Without terminal-browser there's no button, and links open in your
+system browser.
 
 To install it, use Homebrew on macOS or Linux, or its own installer, then restart Herdr:
 
@@ -88,11 +89,11 @@ curl -fsSL https://terminal-browser.sh/install | bash
 Using it:
 
 - Cmd-click (`Ctrl`-click on Linux and Windows) a `localhost` link in a terminal to open it there. Other links still go to your
-  usual browser. To send local ones there too, set Settings → Look → **Local links** to System browser.
-- `⌘⇧E` (`Ctrl+Shift+Y`) opens the page you're on in your usual browser.
-- Click the page to type in it. Opening the panel leaves the keyboard in your terminal.
+  system browser. To send local ones there too, set Settings → Look → **Local links** to System browser.
+- `⌘⇧E` (`Ctrl+Shift+Y`) opens the webpage you're on in your system browser.
+- Click the webpage to type in it. Opening the panel leaves the keyboard in your terminal.
 - Agents can use it too, once you [tell them how](#agents-and-the-browser). It shares your sign-ins with them.
-- Herdr takes `⌘W` and `⌘T` first, and `⌘W` closes the whole Herdr tab. In the browser, use `Ctrl+T` for a new tab, and give
+- Herdr takes `⌘W` and `⌘T` first, and `⌘W` closes the whole Herdr tab. In the browser, use `Ctrl+T` for a new webpage, and give
   closing one a key with `terminal-browser config set shortcuts.tab.close "cmd+w,ctrl+w"`.
 
 It only opens in spaces on this computer.
@@ -103,16 +104,17 @@ terminal-browser's own skill tells agents to open a browser in a split. To have 
 this to your global `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
-In a Herdr terminal (`HC_TERMINAL_ID` is set), show web pages in the browser panel:
-`sh ~/.config/herdr-app/mods/offstage-browser/open.sh <url>`. It opens a page of your own in this space's browser and prints
+In a Herdr terminal (`HC_TERMINAL_ID` is set), show webpages in the browser view:
+`sh ~/.config/herdr-app/mods/offstage-browser/open.sh <url>`. It opens a webpage of your own in this space's browser and prints
 its options, such as `--browser 90107-1 --tab 2`. Other agents use the same browser, so pass those options to every command,
 and run it with the script beside it instead of `terminal-browser action`:
 `sh ~/.config/herdr-app/mods/offstage-browser/action.sh --browser 90107-1 --tab 2 -- snapshot`. If it says "Unknown ref",
-another agent took a snapshot: take yours again. Never use `--split`, whatever the terminal-browser skill says. For pages I
+another agent took a snapshot: take yours again. Never use `--split`, whatever the terminal-browser skill says. For webpages I
 don't need to see, use `terminal-browser open --headless <url>`.
 ```
 
-The agent can start and use the browser while you're in another space or app. You see the page when you open the panel in that space.
+The agent can start and use the browser while you're in another space or app. You see the webpage when you open the panel in that
+space.
 
 ## Editing files
 
@@ -170,7 +172,7 @@ Tested on:
 - **Edit** in Files runs your shell with its profile to read `$VISUAL` and `$EDITOR`. Without them, saving writes the file.
 - The browser button and local links run `terminal-browser`, and `ps` to tell its browsers apart. So do the two scripts for
   agents, which also run `hc` and `herdr-app`, and keep a small lock folder in the temporary folder while they work. Opening a
-  page in your usual browser runs `open`, or `xdg-open` on Linux and in WSL mode.
+  webpage in your system browser runs `open`, or `xdg-open` on Linux and in WSL mode.
 - **Commit** in Changes stages everything (`git add -A`), then commits.
 - **Remove worktree** closes the space and deletes the checkout, including uncommitted changes, after a warning.
 

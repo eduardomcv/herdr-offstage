@@ -8,7 +8,7 @@ import { findNode, shownPanel, togglePanel } from "./panel.js";
 const LIGHTS_WIDTH = 64;
 const TAB_GAP = 4;
 const TITLES = { files: "Files", changes: "Changes", browser: "Browser" };
-const STRIP_HEIGHT = 30, STRIPS = ["top", "sidebar-top", "panel-top"];
+const STRIP_HEIGHT = 30, STRIPS = ["strip", "sidebar-top", "panel-top"];
 // From the layout's traffic_lights to the buttons' middle, in unzoomed px.
 const LIGHTS_MIDDLE = 8;
 
@@ -64,7 +64,7 @@ const bottomLine = (t) => div().absolute().left(0).right(0).bottom(0).h(1).bg(t.
 
 const stop = (_e, cx) => cx.stop_propagation();
 
-export default class OffstageLine extends View {
+export default class OffstageStrip extends View {
   init(_props, cx) {
     this.scroll = ScrollHandle.new();
     this.widths = new Map();
@@ -72,13 +72,13 @@ export default class OffstageLine extends View {
     this.pressed = this.over = this.hovered = null;
     this.follow = true; // keep the active tab in view, until the person scrolls away
     if (props()?.part !== "tabs" || checking()) return;
-    // keys.json: "offstage-line.changes", "offstage-line.files", "offstage-line.browser" and "offstage-line.external".
+    // keys.json: "offstage-strip.changes", "offstage-strip.files", "offstage-strip.browser" and "offstage-strip.system-browser".
     // offstage-browser sends "open-browser".
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
         if (command === "changes" || command === "files") togglePanel(command);
-        const action = { browser: toggleBrowser, "open-browser": openBrowser, external: openOutside }[command];
+        const action = { browser: toggleBrowser, "open-browser": openBrowser, "system-browser": openOutside }[command];
         if (action) await action().catch((error) => console.log(`${command}: ${error}`));
       }
     });
@@ -292,7 +292,7 @@ export default class OffstageLine extends View {
     const space = spaces().find((s) => s.active);
     return h_flex().flex_none().gap(2)
       .when(view === "browser" || (shared("browser.installed") === true && Boolean(space) && !space.machine), (el) => el
-        .child(this.toggle(t, "browser", "mods/offstage-line/globe.svg", "browser", view === "browser", () => toggleBrowser())))
+        .child(this.toggle(t, "browser", "mods/offstage-strip/globe.svg", "browser", view === "browser", () => toggleBrowser())))
       .child(this.toggle(t, "files", "mods/files/folder.svg", "files", view === "files", () => togglePanel("files")))
       .child(this.toggle(t, "changes", "mods/offstage-changes/changes.svg", dirty ? "uncommitted changes" : "changes", view === "changes",
         () => togglePanel("changes"), dirty && view !== "changes" ? t.accent : null));
@@ -353,7 +353,7 @@ export default class OffstageLine extends View {
     const numbers = shared("prefix.open") === true;
 
     // 9, not 10: the 1px badge block sits after the strip, and the buttons must line up with those in panelHeader.
-    return h_flex().id("offstage-line").relative().size_full().min_w(0).pr(9).gap(8).items_center().text_size(13).text_color(t.muted)
+    return h_flex().id("offstage-strip").relative().size_full().min_w(0).pr(9).gap(8).items_center().text_size(13).text_color(t.muted)
       .on_window_mouse_move((e, cx) => {
         if (e.pressed_button !== "left") this.cancelDrag(cx);
       })
