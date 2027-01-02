@@ -3,8 +3,8 @@
 A terminal-first layout for the [Herdr](https://herdr.dev) desktop app. The terminal fills the window; the sidebar, Files,
 Changes and tabs stay hidden until you need them.
 
-Works on macOS, Linux and Windows, including Herdr's WSL mode, and has been tested on [all of them](#requirements), except
-for the optional browser view, which has only been tested on macOS.
+Works on macOS, Linux and Windows, including Herdr's WSL mode, and has been tested on [all of them](#requirements). On Windows
+the optional browser view needs WSL mode.
 
 ![Offstage in focus mode: an editor and a shell under one thin strip](preview.png)
 
@@ -155,7 +155,7 @@ Herdr doesn't install programs for a layout, so check these yourself:
 - On Windows, Herdr's WSL mode (Settings → Machines) is recommended, with `git` and `bat` installed in the distro.
   Without it, Files lists folders through PowerShell, and files and diffs show in plain text, because `bat` is run
   through `sh`.
-- `terminal-browser` is optional: see [Browser](#browser). Tested with 0.20.1 on macOS only.
+- `terminal-browser` is optional: see [Browser](#browser). Tested with 0.20.1 on macOS, Linux and Windows in WSL mode.
 - An editor is optional: see [Editing files](#editing-files).
 
 Tested on:

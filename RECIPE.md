@@ -15,6 +15,14 @@ With the browser open, if terminal-browser is installed:
 
 ![Offstage with the browser view](browser.png)
 
+In focus mode on Linux:
+
+![Offstage in focus mode on Linux](preview-linux.png)
+
+With the sidebar and Changes open on Windows:
+
+![Offstage open on Windows 11](open-windows.png)
+
 ## What you see
 
 Left to right, three full-height columns. The first and last start hidden.
@@ -219,7 +227,7 @@ focused terminal gets the character and the key does nothing.
 - `writeTextFile` only writes on this computer (the distro in WSL mode), hence no built-in editor for other machines.
 - On Windows without WSL mode there is no `sh`, so files and diffs show in plain text even with `bat` installed.
 - Built on Herdr 0.1.21. Tested on macOS, on Linux (KDE Plasma, Wayland) and on Windows 11, with and without
-  WSL mode. The browser view is tested on macOS only, with terminal-browser 0.20.1.
+  WSL mode. The browser view is tested on all three, on Windows in WSL mode, with terminal-browser 0.20.1.
 - The layout can't round the window's corners on Linux. A transparent `background` with a root `radius` gets close, but
   full-screen programs such as Neovim fill the bottom corners, the radius stays when maximized, and the line between
   splits is lost. Herdr would have to clip the window itself.
